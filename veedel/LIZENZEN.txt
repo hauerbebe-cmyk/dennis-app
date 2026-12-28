@@ -1,4 +1,0 @@
-Fremde Bausteine, alle MIT-Lizenz (https://opensource.org/license/mit):
-- React und ReactDOM 18, Copyright (c) Facebook, Inc. and its affiliates (react.js, react-dom.js)
-- three.js r160, Copyright 2010-2023 Three.js Authors (three.js)
-- supabase-js 2.121.0, Copyright (c) 2020 Supabase (supabase.js)

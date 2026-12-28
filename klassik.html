@@ -595,7 +595,7 @@ const AMP_TXT = { gruen: ["Bereit", "Training wie geplant."], gelb: ["Eingeschr�
 
 // ---------- Teile ----------
 function nav(title, sub, right = "") {
-  return `<header class="nav"><div><a class="heim" href="./">${ICO.left}Veedel</a><div class="d">${sub}</div><div class="t">${title}</div></div><div class="r">${right}</div></header>`;
+  return `<header class="nav"><div><a class="heim" href="./">${ICO.left}Zurück</a><div class="d">${sub}</div><div class="t">${title}</div></div><div class="r">${right}</div></header>`;
 }
 function rings(eaten, target, prot) {
   const left = target - eaten, over = left < 0, pct = (v) => Math.max(0, Math.min(100, v * 100)).toFixed(1);
@@ -1389,7 +1389,7 @@ document.addEventListener("visibilitychange", async () => {
   }
 });
 (async () => {
-  try { await loadScript("veedel/supabase.js"); }
+  try { await loadScript("app/supabase.js"); }
   catch { $("#app").innerHTML = `<div class="card">Keine Verbindung. Bitte später nochmal öffnen.</div>`; return; }
   sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
   const { data: { session } } = await sb.auth.getSession();

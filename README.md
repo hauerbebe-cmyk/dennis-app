@@ -1,13 +1,15 @@
 # 🏃 Dennis-App
 
-Persönlicher Lebensplaner als eigene kleine 3D-Welt („Mein Veedel“): Habits, Journal, Routinen, Ziele, Listen, dazu Halbmarathon-Plan (21KÖLN, 9.5.2027), Gewicht, Kalorien, Garmin und Termine. Läuft als Web-App auf dem Homescreen.
+Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und bei jedem geschafften Habit heller wird: Habits, Journal, Routinen, Ziele, Listen, dazu Halbmarathon-Plan (21KÖLN, 9.5.2027), Gewicht, Kalorien, Garmin und Termine. Läuft als Web-App auf dem Homescreen.
 
 ## Aufbau
-- `index.html` – Mein Veedel: Stile und Vorlage der Ansicht
-- `veedel/app.js` – Logik, `speicher.js` – Gerät + Datenbank, `welt3d.js` – 3D-Welt, `laufzeit.js` – übersetzt die Vorlage in React, `start.js` – Login, `img/` – Symbole
-- `klassik.html` – die bisherige App (Essen mit Barcode, ganzer Trainingsplan, Garmin-Verläufe), aus dem Veedel verlinkt
+- `index.html` – Rahmen der App
+- `app/app.js` – Logik und alle Ansichten, `app/stil.css` – Aussehen in Hell und Dunkel
+- `app/welt.js` – 3D-Köln mit Sonnenstand und Wetter, `app/wetter.js` – Wetter für Köln von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+- `app/speicher.js` – Gerät und Datenbank, `app/start.js` – Login
+- `klassik.html` – die ältere Ansicht (Essen mit Barcode, ganzer Trainingsplan, Garmin-Verläufe), aus der App verlinkt
 - `schema.sql`, `update_2.sql`, `update_3.sql` – Datenbank, in dieser Reihenfolge
-- Es gibt keinen Build. Bei Änderungen in `veedel/` die Versionsnummer `?v=` in `index.html` erhöhen.
+- Es gibt keinen Build. Bei Änderungen in `app/` die Versionsnummer `?v=` in `index.html` erhöhen.
 
 ## Einrichtung
 
