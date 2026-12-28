@@ -2,7 +2,7 @@
    Jede Zeile (Einstellung, Habit-Tag, Journal-Eintrag) wird einzeln verglichen, darum gehen
    auch Änderungen ohne Netz oder von zwei Geräten nicht verloren. */
 'use strict';
-const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag'];
+const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag', 'themen'];
 const js = (v) => v === undefined ? undefined : JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, k) => { o[k] = x[k]; return o; }, {}) : x);
 
 const Geraet = (() => {
@@ -33,7 +33,7 @@ class Speicher {
   }
   // ---- Gerät
   async vomGeraet() { const g = await Geraet.lies(this.k('stand')); if (!g) return null; this.base = new Map(g.base); return { ...this.zustand(new Map(g.zeilen)), entwurf: g.entwurf }; }
-  async aufsGeraet(s) { const e = s.fl && !FLOW[s.fl.typ][s.fl.s].startsWith('fertig') ? { fl: s.fl, d: s.d } : null; await Geraet.setz(this.k('stand'), { zeilen: [...this.zeilen(s)], base: [...this.base], entwurf: e }); }
+  async aufsGeraet(s) { await Geraet.setz(this.k('stand'), { zeilen: [...this.zeilen(s)], base: [...this.base], entwurf: s.j && (s.j.t || s.j.foto) ? s.j : null }); }
   // ---- Supabase
   async alles(tab, spalten, ord) { const l = []; for (let i = 0; ; i += 1000) { let q = this.sb.from(tab).select(spalten); ord.forEach((o) => { q = q.order(o); }); const { data, error } = await q.range(i, i + 999); if (error) throw error; l.push(...data); if (data.length < 1000) return l; } }
   async fern() {

@@ -1,0 +1,6 @@
+Fremde Bausteine:
+- three.js r160, MIT, Copyright 2010-2023 Three.js Authors (three.js)
+- supabase-js 2.121.0, MIT, Copyright (c) 2020 Supabase (supabase.js)
+- Young Serif, SIL Open Font License 1.1, Copyright 2023 The Young Serif Project Authors (serif.woff2)
+- Figtree, SIL Open Font License 1.1, Copyright 2022 The Figtree Project Authors (figtree.woff2)
+MIT: https://opensource.org/license/mit, OFL: https://openfontlicense.org
