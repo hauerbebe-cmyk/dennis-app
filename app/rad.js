@@ -22,6 +22,6 @@ Object.assign(AKT, {
   radok() { radSetz(() => {}); buzz(); gespeichert(); sag('Lebensrad ist drin'); if ($('radk')) $('radk').scrollIntoView({ block: 'center' }); },
   radb(j) { V.radb = +j; zeig(); }, radneu() { const e = radWoche(), alt = { ...e }; delete e.a; delete e.aid; V.radb = e.b; gespeichert(); sag('Das ToDo bleibt in deiner Liste', () => Object.assign(e, alt)); }
 });
-FORM.radtodo = () => { const t = wert('radt'); if (!t) return; const e = radWoche(), x = lies(t); if (!x.d) x.w = true; S.l.ged.unshift(x); e.b = V.radb == null ? radTief(e.v) : V.radb; e.a = x.t; e.aid = x.id; V.radb = null; $('radt').value = ''; if (document.activeElement) document.activeElement.blur(); buzz(); gespeichert(); sag('Steht in deinen ToDos'); };
+FORM.radtodo = () => { const t = wert('radt'); if (!t) return; const e = radWoche(), x = lies(t); if (!+x.p) x.p = '1'; S.l.ged.unshift(x); e.b = V.radb == null ? radTief(e.v) : V.radb; e.a = x.t; e.aid = x.id; V.radb = null; $('radt').value = ''; if (document.activeElement) document.activeElement.blur(); buzz(); gespeichert(); sag('Steht in deinen ToDos'); };
 document.addEventListener('input', (ev) => { const r = ev.target.dataset.r; if (r === undefined) return; $('rw' + r).textContent = ev.target.value; $('radp').setAttribute('points', radForm(RAD.map((_, i) => +$('r' + i).value))); });
 document.addEventListener('change', (ev) => { const r = ev.target.dataset.r; if (r === undefined) return; radSetz((e) => { e.v[+r] = +ev.target.value; }); gespeichert(); });

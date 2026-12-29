@@ -15,6 +15,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/koeln.js` – Orte in Köln mit Import aus Google Takeout
 - `app/bahn.js` – S12 und S19 ab Lövenich bildlich, mit Zugposition. Abfahrten und Zuglauf von [Transitous](https://transitous.org/sources/), nur bei sichtbarer Seite und höchstens einmal pro Minute
 - `app/rad.js` – Lebensrad, einmal die Woche acht Bereiche einschätzen
+- `app/runden.js` – Routinen, Schritt für Schritt, mit Habits und Journal verbunden
 - `app/journal.js` – Journal in kleinen Schritten, morgens mit Highlight und Dank, abends mit ToDos für morgen, speichert von selbst
 - `app/statistik.js` – kurze Übungen mit Uhr, Habits, die sich selbst abhaken oder einen Wert brauchen, und die Statistik
 - `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
