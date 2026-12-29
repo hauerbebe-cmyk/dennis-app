@@ -1,4 +1,4 @@
--- Update 4: Erinnerungen aufs Handy.
+-- Update 4: Erinnerungen aufs Handy und Trainingsplan zum Anpassen.
 -- Einmal komplett in den Supabase SQL Editor kopieren und auf "Run" tippen.
 -- Legt nur Neues an. An deinen bisherigen Daten ändert sich nichts, mehrfach ausführen schadet nicht.
 --
@@ -161,14 +161,23 @@ begin
     if not exists (select 1 from public.journal x where x.user_id = u and x.date = heute) then return query select 'Wie war dein Tag?'::text, 'Ein Satz oder ein Mond reicht.'::text, './?auf=journal'::text; end if;
     return;
   end if;
+  if art = 'todos' then
+    select count(*)::int, string_agg(t, ', ' order by d) filter (where nr <= 3) into m, g from (
+      select x->>'t' as t, x->>'d' as d, row_number() over (order by x->>'d') as nr from (
+        select jsonb_array_elements(coalesce(value->'ged', '[]'::jsonb)) as x from public.veedel_state where user_id = u and key = 'l'
+        union all select jsonb_array_elements(coalesce(l->'p', '[]'::jsonb)) from public.veedel_state v, jsonb_array_elements(v.value) l where v.user_id = u and v.key = 'themen' and jsonb_typeof(v.value) = 'array') a
+      where coalesce(x->>'d', '') <> '' and x->>'d' <= heute::text and not coalesce((x->>'done')::boolean, false)) f;
+    if m > 0 then return query select case when m = 1 then 'Ein ToDo ist fällig' else m || ' ToDos sind fällig' end, g || case when m > 3 then ' und mehr' else '' end, './?auf=todos'::text; end if;
+    return;
+  end if;
   select x.title, x.slot into p from public.plan x where x.date = heute and not coalesce(x.done, false) and x.kind not in ('rest', 'free') limit 1;
   select value into j from public.veedel_state where user_id = u and key = 'habits';
   select e.id, e.name, e.mini into h from (
-    select q->>'id' as id, q->>'name' as name, coalesce(q->>'mini', '') as mini, coalesce((q->>'part')::int, 1) as part, coalesce((q->>'soll')::int, 1) as soll, coalesce((q->>'ziel')::int, 7) as wochenziel
+    select q->>'id' as id, q->>'name' as name, coalesce(q->>'mini', '') as mini, coalesce((q->>'part')::int, 1) as part, coalesce((q->>'soll')::int, 1) as soll, coalesce((q->>'ziel')::int, 7) as wochenziel, coalesce((q->>'woche')::boolean, false) as woche
     from jsonb_array_elements(coalesce(j, '[]'::jsonb)) q where not coalesce((q->>'aus')::boolean, false)) e
   where e.part <= teil
-    and not exists (select 1 from public.habit_log l where l.user_id = u and l.habit_id = e.id and l.date = heute and l.n >= e.soll)
-    and (select count(*) from public.habit_log l where l.user_id = u and l.habit_id = e.id and l.date >= date_trunc('week', heute)::date and l.date <= heute and l.n >= e.soll) < e.wochenziel
+    and not exists (select 1 from public.habit_log l where l.user_id = u and l.habit_id = e.id and l.date = heute and l.n >= case when e.woche then 1 else e.soll end)
+    and (select case when e.woche then coalesce(sum(l.n), 0) else count(*) filter (where l.n >= e.soll) end from public.habit_log l where l.user_id = u and l.habit_id = e.id and l.date >= date_trunc('week', heute)::date and l.date <= heute) < e.wochenziel
   order by e.part desc, random() limit 1;
   if h.id is not null then return query select h.name::text, trim(h.mini || case when p.title is not null and h.id <> 'joggen' then case when h.mini <> '' then '. ' else '' end || 'Später noch: ' || p.title || coalesce(', ' || nullif(p.slot, ''), '') else '' end), './?auf=h/' || h.id; return; end if;
   if p.title is not null then return query select p.title::text, coalesce(p.slot, '')::text, './'::text; return; end if;
@@ -220,6 +229,15 @@ revoke all on function public.erinner_schluessel(), public.erinner_holen(text), 
 grant execute on function public.erinner_schluessel(), public.erinner_test() to authenticated;
 grant execute on function public.erinner_holen(text) to anon, authenticated;
 revoke all on all functions in schema push from public, anon, authenticated;
+
+-- ---- Trainingstage, die du in der App geändert hast. Die Garmin-Automatik lässt sie in Ruhe.
+create table if not exists public.plan_edits (
+  date date primary key, kind text not null, title text not null, details text, km numeric, slot text, original jsonb, updated_at timestamptz not null default now());
+alter table public.plan_edits enable row level security;
+drop policy if exists "plan_edits angemeldet" on public.plan_edits;
+create policy "plan_edits angemeldet" on public.plan_edits for all to authenticated using (true) with check (true);
+revoke all on public.plan_edits from anon;
+grant select, insert, update, delete on public.plan_edits to authenticated, service_role;
 
 select cron.schedule('dennis-erinnern', '*/5 * * * *', 'select push.takt()');
 notify pgrst, 'reload schema';

@@ -1,11 +1,14 @@
 # 🏃 Dennis-App
 
-Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und bei jedem geschafften Habit heller wird: Habits, Journal, Routinen, Ziele, Listen, dazu Halbmarathon-Plan (21KÖLN, 9.5.2027), Gewicht, Kalorien, Garmin und Termine. Läuft als Web-App auf dem Homescreen.
+Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und bei jedem geschafften Habit heller wird: Habits, Journal und ein Board für alles andere, also Sport, ToDos, Finanzen, Kochen, Lesen, Musik, Ideen und Essen. Läuft als Web-App auf dem Homescreen.
 
 ## Aufbau
 - `index.html` – Rahmen der App
-- `app/app.js` – Logik und alle Ansichten, `app/stil.css` – Aussehen in Hell und Dunkel
+- `app/app.js` – Logik, Heute, Habits, Journal, Woche, Routinen, `app/stil.css` – Aussehen in Hell und Dunkel
 - `app/welt.js` – 3D-Köln mit Sonnenstand und Wetter, `app/wetter.js` – Wetter für Köln von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+- `app/leben.js` – das Board, ToDos und Ideen
+- `app/sport.js` – Wettbewerbe, Trainingsplan zum Anpassen, Garmin-Werte, Finanzen
+- `app/medien.js` – Bücher, Rätsel, Konzerte und Alben. Daten von [Open Library](https://openlibrary.org/), [MusicBrainz](https://musicbrainz.org/) und dem [Cover Art Archive](https://coverartarchive.org/), höchstens eine MusicBrainz-Anfrage pro Sekunde
 - `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
 - `app/kochideen.js` – vegane Gerichtideen je Küche
 - `app/erinnern.js` und `sw.js` – Erinnerungen aufs Handy, verschickt alle 5 Minuten aus der Datenbank (`update_4.sql`)
@@ -29,6 +32,7 @@ Link in **Safari** öffnen → Teilen → **Zum Home-Bildschirm** → einloggen.
 
 ## Woher die Daten kommen
 - Garmin, Termine und Trainingsplan schreibt die GitHub Action im privaten Repo `garmin-dashboard` mehrmals täglich in die Datenbank.
+- Trainingstage, die du in der App änderst, stehen in `plan_edits`. Die Action überschreibt sie nicht.
 - Claude schreibt jeden Vormittag die Coach-Notiz und passt Trainingstage an Termine an.
 - Essen, Gewicht und „erledigt“-Haken trägst du in der App ein.
 

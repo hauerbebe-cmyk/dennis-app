@@ -2,7 +2,7 @@
    Jede Zeile (Einstellung, Habit-Tag, Journal-Eintrag) wird einzeln verglichen, darum gehen
    auch Änderungen ohne Netz oder von zwei Geräten nicht verloren. */
 'use strict';
-const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag', 'themen', 'kochen', 'erinner'];
+const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag', 'themen', 'kochen', 'erinner', 'mig', 'rennen', 'schulden', 'buecher', 'lesetage', 'raetsel', 'konzerte', 'alben', 'ideen'];
 const js = (v) => v === undefined ? undefined : JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, k) => { o[k] = x[k]; return o; }, {}) : x);
 
 const Geraet = (() => {
