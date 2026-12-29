@@ -25,6 +25,12 @@ const kBraucht = (m, a) => { const z = new Set(m.g.filter((g) => !g.done).flatMa
 const kFehlt = (auch) => ['zut', 'gew', 'util'].map((a) => [a, kBraucht(kM(), a).filter((x) => !x.da || (auch && auch[x.id]))]).filter((x) => x[1].length);
 const KAUF = ['', 'Schnell', 'Mittel', 'Projekt'], kIdeen = (id) => (KIDEEN[id] || []).map((x) => { const [t, s, a, z] = x.split('|'); return { t, s, a: +a, z: z ? z.split(' ').map((q) => KZ[q]) : [] }; });
 const kIdeeZeile = (m, x) => { const an = m.g.some((g) => g.i === x.t); return `<div class="zl"><span class="zt"><b>${esc(x.t)}</b><span class="s">${KAUF[x.a]}: ${esc(x.s)}</span></span>${kreis(`kidee:${m.id}/${kIdeen(m.id).findIndex((y) => y.t === x.t)}`, an, x.t + ' aussuchen')}</div>`; };
+/* für „Heute“: nächstes Gericht, was dafür fehlt, was heute gekocht wurde */
+const kochLos = () => heuteK() >= '2027-01-01', kochNaechstes = () => kochLos() && kM().g.find((g) => !g.done) || null;
+const kochFehlt = (g) => S.kochen.v.zut.filter((x) => !x.da && (g.z || []).includes(x.t)).map((x) => x.t);
+const kurzListe = (l) => l.length > 3 ? l.slice(0, 2).join(', ') + ` und ${l.length - 2} mehr` : l.join(', ');
+const kochHeute = () => { const k = heuteK(), z = new Set(S.kochen.log.filter((e) => e.k === k).map((e) => e.g)); S.kochen.m.forEach((m) => m.g.forEach((g) => { if (g.k === k) z.add(g.id); })); return z.size; };
+const kochZeile = () => { const g = kochNaechstes(); if (!g) return kochLos() && !kM().g.length ? zeile('auf:kochen', '', '', 'Kochen: ' + kM().n, 'Such dir was für diesen Monat aus') : ''; const f = kochFehlt(g); return zeile('auf:' + (f.length ? 'keinkauf' : 'gericht/' + g.id), '', '', 'Kochen: ' + g.t, f.length ? 'Fehlt noch: ' + kurzListe(f) : 'Alles da'); };
 const kStand = (m) => m.g.length ? `${m.g.filter((g) => g.done).length} von ${m.g.length} gekocht` : 'Noch nichts ausgesucht';
 const kWahl = (m) => `<button class="breit" data-a="auf:kideen/${m.id}">Aus ${KIDEEN[m.id].length} Ideen aussuchen</button>${zeileNeu('gneu', 'gerichtneu/' + m.id, 'Eigenes Gericht eintragen')}`;
 const kGericht = (id) => { for (const m of S.kochen.m) { const g = m.g.find((x) => x.id === id); if (g) return { m, g }; } return null; };
@@ -79,7 +85,7 @@ Object.assign(HAK, {
     const [id, i] = y.split('/'), x = kIdeen(id)[i], m = S.kochen.m.find((q) => q.id === id), j = m.g.findIndex((g) => g.i === x.t); buzz();
     if (j >= 0) { const g = m.g.splice(j, 1)[0]; gespeichert(); sag(x.t + ' ist wieder raus', () => m.g.splice(j, 0, g)); return; } const g = { id: neuId('g'), i: x.t, t: x.t, s: x.s, n: '', z: x.z, done: false }; m.g.push(g); gespeichert(); sag('Ausgesucht: ' + x.t, () => { m.g = m.g.filter((q) => q !== g); });
   },
-  gericht(id) { const { g } = kGericht(id); g.done = !g.done; buzz(); gespeichert(); sag(g.done ? 'Gekocht' : 'Wieder offen', () => { g.done = !g.done; }); },
+  gericht(id) { const { g } = kGericht(id), alt = g.k; g.done = !g.done; if (g.done) g.k = heuteK(); else delete g.k; buzz(); gespeichert(); sag(g.done ? 'Gekocht, noch ein Licht an' : 'Wieder offen', () => { g.done = !g.done; if (alt) g.k = alt; else delete g.k; }); },
   kprob(id) { const x = S.kochen.v.gew.find((y) => y.id === id); if (x.p) delete x.p; else x.p = true; buzz(); gespeichert(); },
   kda(y) { const [a, id] = y.split('/'), x = S.kochen.v[a].find((z) => z.id === id); x.da = !x.da; if (V.kneu) V.kneu[id] = 1; buzz(); gespeichert(); sag(x.t + (x.da ? ' ist da' : ' fehlt'), () => { x.da = !x.da; }); }
 });
