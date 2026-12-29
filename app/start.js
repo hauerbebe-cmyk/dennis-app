@@ -5,7 +5,7 @@
   let gestartet = false;
   const los = async (uid) => {
     if (gestartet) return; gestartet = true; const sp = new Speicher(sb, uid), stand = await sp.vomGeraet(), echt = await Geraet.lies(sp.k('echt')); geraet('uid', uid);
-    if (echt && echt.tag !== heuteK()) echt.foods = []; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (echt && echt.tag !== heuteK()) echt.foods = echt.foods || []; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     starteApp({ sb, sp, stand, echt });
   };
   const login = () => {
