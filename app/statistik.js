@@ -26,6 +26,29 @@ const HSEITE = {
   sport: () => { const l = E.acts.filter(zaehlt).slice(-6).reverse(); return `<section class="karte"><b>Hakt sich mit der Uhr ab</b><div class="s" style="margin:4px 0 6px">Alles ab 15 Minuten zählt. Ohne Uhr hakst du es selbst ab.</div>${l.map((a) => `<div class="zl"><span class="zt"><b>${esc(sportName(a.type))}</b><span class="s">${datum(a.date)}</span></span><span class="s">${dauer(a.duration_min)}</span></div>`).join('')}</section>`; },
   frueh: () => { const l = E.daily.filter((d) => d.sleep_end).slice(-5).reverse(); return `<section class="karte"><b>Hakt sich mit der Uhr ab</b><div class="s" style="margin:4px 0 6px">Wenn du die Uhr nachts trägst. Sonst hakst du es selbst ab.</div>${l.map((d) => `<div class="zl"><span class="zt"><b>${d.sleep_end} Uhr</b><span class="s">${datum(d.date)}</span></span>${d.sleep_end <= FRUEH ? '<span class="st">Geschafft</span>' : ''}</div>`).join('')}</section>`; }
 };
+/* Kurze Übungen: zwei morgens, zwei abends. log zählt, wie viele gemacht sind, h.uh merkt sich, welche es war. Übungen mit h: true werden gehalten und haben eine Uhr. */
+const UEB = {
+  ueb1: [{ t: 'Wandsitzen', h: true, w: 'Rücken an die Wand, Knie im rechten Winkel, halten.' }, { t: 'Split Squat', m: '2-mal 8 bis 10 pro Bein', w: 'Großer Schritt nach vorn, das hintere Knie langsam Richtung Boden. Das vordere Knie bleibt über dem Fuß.' }],
+  ueb2: [{ t: 'Liegestütz', m: '2 Runden, bis noch zwei gehen würden', w: 'Zu schwer? Hände aufs Sofa oder an die Küchentheke.' }, { t: 'Plank', h: true, w: 'Auf die Unterarme, Körper gerade, Bauch fest, weiteratmen.' }]
+};
+const uAn = (h, k, i) => { const n = h.log[k] || 0; return n > 1 || (n === 1 && (h.uh && h.uh.k === k ? h.uh.i : 0) === i); }, uSek = (h) => h.sek || 30, uMass = (h, u) => u.h ? `2-mal ${uSek(h)} Sekunden` : u.m;
+const uZeile = (h, u, i, tief) => `<div class="zl"><span class="zt"><b>${u.t}</b><span class="s">${uMass(h, u)}</span></span>${kreis(`ueb:${h.id}/${i}`, uAn(h, heuteK(), i), u.t)}</div>${tief ? `<p class="s ue">${u.w}</p>${u.h ? `<div class="stu"><span id="uz">${uSek(h)} Sekunden</span><button class="rund" data-a="usek:${h.id}/-5" ${uSek(h) <= 15 ? 'disabled' : ''} aria-label="5 Sekunden weniger">−</button><button class="rund" data-a="usek:${h.id}/5" ${uSek(h) >= 120 ? 'disabled' : ''} aria-label="5 Sekunden mehr">+</button></div><button class="breit" id="uk" data-a="ustart:${h.id}">Uhr starten</button>` : ''}` : ''}`;
+Object.keys(UEB).forEach((id) => {
+  HEXTRA[id] = { k: 'Los geht’s', a: () => AKT.auf('habit/' + id) };
+  HKARTE[id] = (h) => `<div class="h breit1 ${ok(h, heuteK()) ? 'fertig' : ''}"><button class="hb1" data-a="auf:habit/${id}">${ic(h.ic, h.col)}<span class="zt"><b>${esc(h.name)}</b><span class="s">${esc(h.mini)}</span></span><span class="pf">${I('weiter', 20)}</span></button><div class="uliste">${UEB[id].map((u, i) => uZeile(h, u, i)).join('')}</div></div>`;
+  HSEITE[id] = (h) => UEB[id].map((u, i) => `<section class="karte ukarte">${uZeile(h, u, i, true)}</section>`).join('') + '<p class="s ut">Alle ein bis zwei Wochen 5 Sekunden oder 2 Wiederholungen mehr. Tut was weh, lass es weg.</p>';
+});
+HAK.ueb = (x) => { const [id, i] = x.split('/'), h = S.habits.find((q) => q.id === id), k = heuteK(), da = [0, 1].filter((j) => uAn(h, k, j) !== (j === +i)); if (da.length === 1) h.uh = { k, i: da[0] }; setz(id, k, da.length); };
+const uUhr = { stopp() { clearInterval(this.t); this.t = 0; if (this.wach) this.wach.release().catch(() => {}); this.wach = null; }, ton(f, d) { const a = this.a; if (!a) return; try { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.15, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + d); } catch (e) { } } };
+Object.assign(AKT, {
+  usek(x) { const [id, n] = x.split('/'), h = S.habits.find((q) => q.id === id); uUhr.stopp(); h.sek = Math.max(15, Math.min(120, uSek(h) + +n)); gespeichert(); },
+  ustart(id) {
+    const h = S.habits.find((q) => q.id === id), sek = uSek(h), txt = (a, b) => { if ($('uz')) $('uz').textContent = a; if ($('uk')) $('uk').textContent = b; }; if (uUhr.t) { uUhr.stopp(); txt(sek + ' Sekunden', 'Uhr starten'); return; }
+    try { uUhr.a = uUhr.a || new (window.AudioContext || window.webkitAudioContext)(); uUhr.a.resume(); } catch (e) { } if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (uUhr.t) uUhr.wach = w; else w.release(); }).catch(() => {});
+    const los = Date.now() + 5000, ende = los + sek * 1000; let an = false; const tick = () => { if (!$('uz')) { uUhr.stopp(); return; } const n = Date.now(); if (n < los) { txt(`Los in ${Math.ceil((los - n) / 1000)}`, 'Anhalten'); return; } if (!an) { an = true; uUhr.ton(880, .25); } if (n < ende) { txt(`Noch ${Math.ceil((ende - n) / 1000)}`, 'Anhalten'); return; } uUhr.stopp(); uUhr.ton(660, .7); buzz(); txt('Runde geschafft', 'Nächste Runde'); };
+    uUhr.t = setInterval(tick, 200); tick();
+  }
+});
 AKT.ik = (k) => { V.ik = k; zeig(); };
 FORM.insta = () => { const t = wert('ig'), n = Math.round(minLies(t, (x) => x)); if (!(n >= 0) || n > 1440) { sag('Minuten reichen, zum Beispiel 45'); return; } const k = (V.weg.length && V.ik) || insK(), alt = S.insta.d[k]; S.insta.d[k] = n; instaOk(k); $('ig').value = ''; if (document.activeElement) document.activeElement.blur(); buzz(); gespeichert(); sag(n <= S.insta.ziel ? `${n} Minuten, im Rahmen` : `${n} Minuten notiert`, () => { if (alt == null) delete S.insta.d[k]; else S.insta.d[k] = alt; instaOk(k); }); };
 

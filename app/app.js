@@ -82,7 +82,7 @@ let mt, st, versuch = 0, zuZeit = 0;
 function merke() { if (!sp) return; clearTimeout(mt); mt = setTimeout(sofort, 300); clearTimeout(st); st = setTimeout(() => { if (sp.offen(S)) sp.schicke(() => S); }, 1300); }
 function sofort() { clearTimeout(mt); return sp ? sp.aufsGeraet(S).catch(() => sag('Auf dem Gerät ist kein Platz mehr')) : null; }
 function neuerTag() { const k = heuteK(); if (S.tagK === k) return; S.tagK = k; S.ord = {}; S.routines.forEach((r) => r.steps.forEach((x) => { x.done = false; })); ['haus', 'reset', 'ellie'].forEach((l) => { if (l !== 'reset' || new Date().getDay() === 0) S.l[l] = S.l[l].map((x) => ({ ...x, done: false })); }); V.lauf = null; merke(); }
-async function gleich() { versuch = Date.now(); if (sp) { await sp.abgleich(() => S, async (t) => { S = { ...S, ...t }; ganz(); }); } neuerTag(); if ((!sp || sp.status === 'ok') && S.mig < 3) umzug(); zeig(); await holeEcht(); }
+async function gleich() { versuch = Date.now(); if (sp) { await sp.abgleich(() => S, async (t) => { S = { ...S, ...t }; ganz(); }); } neuerTag(); if ((!sp || sp.status === 'ok') && S.mig < 4) umzug(); zeig(); await holeEcht(); }
 function ganz() { const a = anfang(); Object.keys(a.l).forEach((k) => { if (!S.l[k]) S.l[k] = []; }); Object.keys(a).forEach((k) => { if (S[k] === undefined) S[k] = a[k]; }); todoIds(); }
 async function holeEcht() {
   if (!sb) return; const t = new Date(), k = (n) => dk(plus(t, n)), l = (q) => q.then(({ data, error }) => { if (error) throw error; return data; }).catch((e) => { console.warn(e); return null; });

@@ -32,11 +32,14 @@ function umzug() {
   const L = S.listen.find((x) => x.id === 'serien') || (S.listen.push({ id: 'serien', n: 'Serien und Filme', ic: 'film', col: 'blau', gr: ['Serie', 'Film', 'Doku'], f: 'Gesehen', st: true, p: [] }), S.listen[S.listen.length - 1]), zu = (x) => ({ id: x.id, t: x.t, done: !!x.done, n: x.n || '', li: x.li || '', ...(x.foto ? { foto: x.foto } : {}) }), pod = S.ideen.filter((x) => x.art === 'pod');
   L.p.push(...S.ideen.filter((x) => x.art === 'film').map(zu)); if (pod.length) S.listen.push({ id: 'podcasts', n: 'Podcasts', ic: 'kopfh', col: 'mint', gr: [], f: 'Gehört', st: true, p: pod.map(zu) });
   S.ideen = S.ideen.filter((x) => !['film', 'pod'].includes(x.art)); S.mig = 2; }
-  // 3: die gemeinsam neu gemachten Habits
   const da = (id) => S.habits.find((h) => h.id === id), k = heuteK(), hn = (x) => { const h = da(x.id); if (h) { const { log, ...r } = x; Object.assign(h, r); delete h.aus; } else S.habits.push(x); };
+  if (S.mig < 3) { // 3: die gemeinsam neu gemachten Habits
   const w = da('wiegen') || HB('wiegen', 'Wiegen', '', 0, 'waage', 'rot', 5); hn({ ...w, mini: 'Wert eintragen, fertig' });
   [HB('frueh', 'Vor 8:30 aufstehen', 'Füße auf den Boden reicht', 0, 'sonne', 'gelb', 7), HB('kreatin', 'Kreatin', 'Einfach ins Wasser rühren', 0, 'pille', 'blau', 7), HB('sport', 'Sport', 'Egal was, Hauptsache bewegt', 1, 'ball', 'orange', 2), HB('essen', 'Gut essen', 'Kurz eintragen, was es gab', 2, 'apfel', 'mint', 5), HB('lesen', 'Eine Seite lesen', 'Eine einzige reicht', 2, 'buecher', 'lila', 7), HB('medi', 'Meditieren', 'Drei Minuten reichen', 2, 'ruhe', 'mint', 2), HB('magnesium', 'Magnesium', 'Liegt am besten neben der Zahnbürste', 2, 'pille', 'lila', 7), HB('insta', 'Höchstens 1 Stunde Insta', 'Minuten eintragen', 2, 'handy', 'rot', 7)].forEach((h) => hn({ ...h, seit: k }));
-  S.habits.sort((a, b) => (a.aus ? 1 : 0) - (b.aus ? 1 : 0) || a.part - b.part); S.mig = 3; merke(); verknuepfe();
+  S.mig = 3; }
+  // 4: zwei kurze Übungen morgens, zwei abends
+  [HB('ueb1', 'Zwei Übungen am Morgen', 'Im Schlafanzug geht auch', 0, 'hantel', 'orange', 5, 2, 'Übungen'), HB('ueb2', 'Zwei Übungen am Abend', 'Neben dem Fernseher reicht', 2, 'hantel', 'blau', 5, 2, 'Übungen')].forEach((h) => { if (!da(h.id)) hn({ ...h, seit: k }); });
+  S.habits.sort((a, b) => (a.aus ? 1 : 0) - (b.aus ? 1 : 0) || a.part - b.part); S.mig = 4; merke(); verknuepfe();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
