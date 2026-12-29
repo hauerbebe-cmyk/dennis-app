@@ -1,7 +1,7 @@
 /* Leben: ein Board mit allen Bereichen, dazu ToDos und Ideen.
    Eingaben mit data-o="liste.id.feld" speichern sich von selbst, AKT.um und AKT.sw schalten Felder um. */
 'use strict';
-const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', essen: '#4A7038' };
+const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', koeln: '#5A5699', bahn: '#33566B', vision: '#7A3F58', essen: '#4A7038' };
 const bseite = (b, t, inhalt, s) => seite(t, inhalt, s, undefined, FB[b]);
 const euro = (v) => komma(v, v % 1 ? 2 : 0) + ' €', tage = (k) => Math.round((ausK(k) - ausK(heuteK())) / 864e5), datum = (k, j) => lang(k, { weekday: 'short', day: 'numeric', month: 'short', ...(j || k.slice(0, 4) !== heuteK().slice(0, 4) ? { year: 'numeric' } : {}) });
 const wann = (k) => { const n = tage(k); return n < -1 ? `seit ${-n} Tagen fällig` : n === -1 ? 'seit gestern fällig' : n === 0 ? 'heute' : n === 1 ? 'morgen' : n < 7 ? lang(k, { weekday: 'long' }) : datum(k); };
@@ -21,10 +21,16 @@ const lade = (a) => `<input type="file" data-foto="${a}" accept="image/*">`;
 
 // ---- einmaliger Umzug vom alten Aufbau
 function umzug() {
+  if (S.mig < 1) {
   const neu = (id, name, mini, i, col, ziel, x) => { if (!S.habits.some((h) => h.id === id)) S.habits.push({ ...HB(id, name, mini, 2, i, col, ziel), ...x }); };
   neu('lesen', 'Eine Seite lesen', 'Eine einzige reicht', 'buecher', 'lila', 7); neu('raetsel', 'Ein Rätsel', 'Murdoku oder was anderes', 'puzzle', 'blau', 7); neu('platten', 'Platten hören', 'Drei pro Woche', 'platte', 'orange', 3, { woche: true });
   S.l.buch.forEach((x) => S.buecher.push({ ...BUCH(x.t), s: x.done ? 'gelesen' : 'will' })); [['film', 'film'], ['pod', 'pod'], ['bucket', 'traum']].forEach(([l, a]) => { S.l[l].forEach((x) => S.ideen.push({ ...IDEE(a, x.t), done: x.done })); S.l[l] = []; }); S.l.buch = [];
-  S.mig = 1; merke();
+  S.mig = 1; }
+  // 2: Habits werden gemeinsam neu gemacht, bis dahin pausieren alle außer Wiegen (Verlauf bleibt). Filme und Podcasts ziehen in die Listen.
+  ['beine', 'wasser', 'joggen', 'fokus', 'ellie', 'arme', 'journal', 'morgen', 'lesen', 'raetsel', 'platten'].forEach((id) => { const h = S.habits.find((x) => x.id === id); if (h) h.aus = true; });
+  const L = S.listen.find((x) => x.id === 'serien') || (S.listen.push({ id: 'serien', n: 'Serien und Filme', ic: 'film', col: 'blau', gr: ['Serie', 'Film', 'Doku'], f: 'Gesehen', st: true, p: [] }), S.listen[S.listen.length - 1]), zu = (x) => ({ id: x.id, t: x.t, done: !!x.done, n: x.n || '', li: x.li || '', ...(x.foto ? { foto: x.foto } : {}) }), pod = S.ideen.filter((x) => x.art === 'pod');
+  L.p.push(...S.ideen.filter((x) => x.art === 'film').map(zu)); if (pod.length) S.listen.push({ id: 'podcasts', n: 'Podcasts', ic: 'kopfh', col: 'mint', gr: [], f: 'Gehört', st: true, p: pod.map(zu) });
+  S.ideen = S.ideen.filter((x) => !['film', 'pod'].includes(x.art)); S.mig = 2; merke();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
@@ -70,7 +76,7 @@ const kachel = (a, b, n, i, gross, klein, mehr, x) => `<button data-a="auf:${a}"
 Object.assign(SICHT, {
   leben() {
     const r = rNaechstes(), p = heutePlan(), f = faellig().length, o = offen().length, m = summe('mir'), i = summe('ich'), bu = S.buecher.find((x) => x.s === 'lese'), ko = kNaechstes(), hp = S.habits.find((h) => h.id === 'platten'), co = S.alben.filter((x) => x.c).slice(0, 4), id = S.ideen.filter((x) => !x.done).length, [kc] = esSumme(heuteK()), hz = hobbyZeit(0), kg = kochNaechstes(), hw = S.habits.find((h) => h.id === 'lesen');
-    return `<header class="titel zeil"><h1>Leben</h1><button class="rund still" data-a="auf:einst" aria-label="Einstellungen">${I('regler', 26)}</button></header><div class="in"><form class="neu gross" data-f="gedanke"><input id="ged" placeholder="Schnell was notieren" aria-label="In den Eingang legen" autocomplete="off"><button class="rund" aria-label="Ablegen">${I('plus')}</button></form><div class="board">
+    return `<header class="titel zeil"><h1>Leben</h1><button class="rund still" data-a="auf:einst" aria-label="Einstellungen">${I('regler', 26)}</button></header><div class="in"><form class="neu gross" data-f="gedanke"><input id="ged" placeholder="Schnell was notieren" aria-label="In den Eingang legen" autocomplete="off"><button class="rund" aria-label="Ablegen">${I('plus')}</button></form>${teilKarte()}<div class="board">
 ${kachel('sport', 'sport', 'Sport', 'schuh', r ? tage(r.k) : 'Los', r ? `${tage(r.k) === 1 ? 'Tag' : 'Tage'} bis ${esc(r.t)}` : 'Trag dein nächstes Rennen ein', istTraining(p) ? `<span class="bm">Heute<b>${esc(p.title)}</b>${p.done ? 'geschafft' : esc(planText(p))}</span>` : '', 'gr')}
 ${kachel('todos', 'todos', 'ToDos', 'kreis', f || o, f ? `heute fällig, ${o} offen` : o ? 'offen' : 'Alles erledigt')}
 ${kachel('geld', 'geld', 'Finanzen', 'schwein', i ? euro(i) : m ? euro(m) : '0 €', i ? (m ? `zu zahlen, ${euro(m)} kriegst du` : 'musst du noch zahlen') : m ? 'kriegst du noch' : 'Alles quitt')}
@@ -78,10 +84,12 @@ ${kachel('kochen', 'kochen', 'Kochen', 'topf', `<span class="wort">${esc(kM().n)
 ${kachel('lesen', 'lesen', 'Lesen', 'buecher', bu && bu.p ? Math.round((bu.seite || 0) / bu.p * 100) + ' %' : `<span class="wort">${bu ? 'Seite ' + (bu.seite || 0) : 'Regal'}</span>`, bu ? esc(bu.t) : hw && ok(hw, heuteK()) ? 'Heute schon gelesen' : 'Eine Seite reicht')}
 ${kachel('musik', 'musik', 'Musik', 'platte', ko ? tage(ko.k) || 'Heute' : hp ? `${inWoche(hp, heuteK())} von ${hp.ziel}` : S.alben.filter((x) => x.hab).length, ko ? `${tage(ko.k) === 0 ? 'ist' : tage(ko.k) === 1 ? 'Tag bis' : 'Tage bis'} ${esc(ko.t)}` : 'Platten diese Woche', co.length ? `<span class="bc">${co.map((x) => cover(x, 'alben')).join('')}</span>` : '', 'gr')}
 ${kachel('ideen', 'ideen', 'Ideen', 'birne', id || '', id ? 'gemerkt' : 'Wünsche und Geschenke')}
+${kachel('koeln', 'koeln', 'Köln', 'ort', S.orte.filter((x) => x.s === 'will').length || '<span class="wort">Los</span>', S.orte.some((x) => x.s === 'will') ? 'willst du noch hin' : 'Restaurants und mehr')}
 ${kachel('hobbys', 'hobby', 'Hobbys', 'ball', S.hobbyan.h ? '<span class="wort">Läuft</span>' : S.hobbys.length ? dauer(hz) : '<span class="wort">Los</span>', S.hobbyan.h ? esc((hob(S.hobbyan.h) || {}).t) : S.hobbys.length ? 'diese Woche' : 'Was machst du gern?')}
 ${kachel('listen', 'listen', 'Listen', 'liste', S.listen.length, S.listen.slice(0, 2).map((x) => esc(x.n)).join(', ') || 'Leg dir eine an')}
 ${kachel('essen', 'essen', 'Essen', 'apfel', komma(kc), `von ${komma(kcalZiel(heuteK(), p))} kcal`)}
-</div><div class="board drei">${[['woche', 'Woche', 'kalender'], ['routinen', 'Routinen', 'sonne'], ['rad', 'Lebensrad', 'rad']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
+${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`, 'ab Lövenich')}
+${visionKachel()}</div><div class="board drei">${[['woche', 'Woche', 'kalender'], ['routinen', 'Routinen', 'sonne'], ['rad', 'Lebensrad', 'rad']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   todos() {
     const f = faellig(), w = wichtig(), da = new Set([...f, ...w].map((q) => q.x)), e = S.l.ged.filter((x) => !x.done && !da.has(x)), WL = [['haus', 'Haushalt', 'Setzt sich jeden Tag zurück'], ['ellie', 'Ellie', 'Setzt sich jeden Tag zurück'], ['reset', 'Sonntags-Reset', 'Setzt sich sonntags zurück']];
@@ -108,12 +116,12 @@ ${kopf('Kleine Schritte')}${(x.u || []).length ? `<section class="karte dicht">$
   ideen() {
     const a = V.idee || 'kauf', l = S.ideen.filter((x) => x.art === a), o = l.filter((x) => !x.done), f = l.filter((x) => x.done), z = (x) => `<div class="zl"><button class="zt tipp-an ${x.done ? 'durch' : ''}" data-a="auf:idee/${x.id}"><b>${esc(x.t)}</b><span class="s">${esc([x.pr ? euro(x.pr) : '', x.an, x.n ? x.n.split('\n')[0] : ''].filter(Boolean).join(', '))}</span></button>${kreis('um:ideen.' + x.id + '.done', x.done, x.t)}</div>`;
     const g = {}; if (a === 'geschenk') o.forEach((x) => { (g[x.w || 'Noch offen'] = g[x.w || 'Noch offen'] || []).push(x); }); const s = o.reduce((n, x) => n + (+x.pr || 0), 0);
-    return bseite('ideen', 'Ideen', `${chips('ideeart', IART.map(([k, n]) => { const c = S.ideen.filter((x) => x.art === k && !x.done).length; return [k, n + (c ? ' ' + c : '')]; }), a)}${a === 'geschenk' ? `<form class="neu" data-f="ideeneu"><input id="iw" class="wer" placeholder="Für wen?" aria-label="Für wen" autocomplete="off" value="${esc(V.fuer || '')}"><input id="in" placeholder="Was?" aria-label="Geschenkidee" autocomplete="off"><button class="rund" aria-label="Hinzufügen">${I('plus')}</button></form>` : zeileNeu('in', 'ideeneu', { kauf: 'Was hättest du gern?', idee: 'Was für eine Idee?', traum: 'Was willst du mal machen?', film: 'Film oder Serie', pod: 'Podcast' }[a])}
-${a === 'geschenk' ? Object.keys(g).sort().map((w) => kopf(esc(w)) + `<section class="karte dicht">${g[w].map(z).join('')}</section>`).join('') : o.length ? `<section class="karte dicht">${o.map(z).join('')}</section>` : ''}${!o.length ? '<section class="karte s">Hier ist noch nichts.</section>' : a === 'kauf' && s ? `<div class="fuss">Zusammen ${euro(s)}</div>` : ''}${f.length ? kopf({ kauf: 'Gekauft', geschenk: 'Verschenkt', film: 'Gesehen', pod: 'Gehört' }[a] || 'Gemacht') + `<section class="karte dicht">${f.slice(0, 20).map(z).join('')}</section>` : ''}`);
+    return bseite('ideen', 'Ideen', `${chips('ideeart', IART.map(([k, n]) => { const c = S.ideen.filter((x) => x.art === k && !x.done).length; return [k, n + (c ? ' ' + c : '')]; }), a)}${a === 'geschenk' ? `<form class="neu" data-f="ideeneu"><input id="iw" class="wer" placeholder="Für wen?" aria-label="Für wen" autocomplete="off" value="${esc(V.fuer || '')}"><input id="in" placeholder="Was?" aria-label="Geschenkidee" autocomplete="off"><button class="rund" aria-label="Hinzufügen">${I('plus')}</button></form>` : zeileNeu('in', 'ideeneu', { kauf: 'Was hättest du gern?', idee: 'Was für eine Idee?', traum: 'Was willst du mal machen?' }[a])}
+${a === 'geschenk' ? Object.keys(g).sort().map((w) => kopf(esc(w)) + `<section class="karte dicht">${g[w].map(z).join('')}</section>`).join('') : o.length ? `<section class="karte dicht">${o.map(z).join('')}</section>` : ''}${!o.length ? '<section class="karte s">Hier ist noch nichts.</section>' : a === 'kauf' && s ? `<div class="fuss">Zusammen ${euro(s)}</div>` : ''}${f.length ? kopf({ kauf: 'Gekauft', geschenk: 'Verschenkt' }[a] || 'Gemacht') + `<section class="karte dicht">${f.slice(0, 20).map(z).join('')}</section>` : ''}`);
   },
   idee(id) { const x = ob('ideen', id), p = 'ideen.' + id; if (!x) return seite('Idee', ''); return bseite('ideen', 'Idee', `<section class="karte form">${an(p, 't', 'Was')}${x.art === 'geschenk' ? an(p, 'w', 'Für wen') + an(p, 'an', 'Anlass', '', 'placeholder="Geburtstag, Weihnachten"') : ''}${['kauf', 'geschenk'].includes(x.art) ? an(p, 'pr', 'Preis in Euro', 'z') : ''}${an(p, 'li', 'Link', '', 'inputmode="url" placeholder="https://"')}${/^https?:\/\//.test(x.li || '') ? `<a class="breit" target="_blank" rel="noopener" href="${esc(x.li)}">Link öffnen</a>` : ''}${notiz(p, 'n', 'Notiz', 'Größe, Farbe, Laden')}<div class="fe">Gehört zu${chips(`sw:${p}.art`, IART, x.art)}</div></section>${fotoTeil(p, x)}${wegKnopf('ideeweg', id, 'Idee löschen')}`); }
 });
-const IART = [['kauf', 'Kaufen'], ['geschenk', 'Geschenke'], ['idee', 'Ideen'], ['traum', 'Irgendwann mal'], ['film', 'Filme und Serien'], ['pod', 'Podcasts']], IDEE = (art, t) => ({ id: neuId('i') + kurz(t), art, t, w: '', an: '', pr: '', li: '', n: '', done: false });
+const IART = [['kauf', 'Kaufen'], ['geschenk', 'Geschenke'], ['idee', 'Ideen'], ['traum', 'Irgendwann mal']], IDEE = (art, t) => ({ id: neuId('i') + kurz(t), art, t, w: '', an: '', pr: '', li: '', n: '', done: false });
 const fotoTeil = (p, x) => `<section class="karte">${x.foto && fotoUrl(x.foto) ? `<img class="foto" style="margin:0 0 14px" src="${fotoUrl(x.foto)}" alt="Foto">` : ''}<label class="breit fl">${x.foto ? 'Anderes Foto' : 'Foto dazu'}${lade(p)}</label></section>`;
 
 Object.assign(AKT, {
@@ -130,7 +138,7 @@ Object.assign(AKT, {
 });
 Object.assign(HAK, { um: AKT.um, todo(a) { const [l, id] = a.split('~'); todoHaken(l, id); }, unter(z) { const [l, id, i] = z.split('~'), u = punkt(l + '~' + id).x.u[i]; u.done = !u.done; buzz(); gespeichert(); } });
 Object.assign(FORM, {
-  gedanke() { const t = wert('ged'); if (!t) return; const x = lies(t); S.l.ged.unshift(x); $('ged').value = ''; gespeichert(); sag(x.d ? 'Notiert für ' + wann(x.d) : 'Liegt im Eingang bei ToDos', () => { S.l.ged.splice(S.l.ged.indexOf(x), 1); }); },
+  gedanke() { const t = wert('ged'); if (!t) return; if (/^https?:\/\/\S+$/.test(t)) { $('ged').value = ''; V.teil = { inhalt: t }; AKT.auf('einordnen/neu'); return; } const x = lies(t); S.l.ged.unshift(x); $('ged').value = ''; gespeichert(); sag(x.d ? 'Notiert für ' + wann(x.d) : 'Liegt im Eingang bei ToDos', () => { S.l.ged.splice(S.l.ged.indexOf(x), 1); }); },
   todoneu(id) { const t = wert('sn'); if (!t) return; S.themen.find((x) => x.id === id).p.push(lies(t)); $('sn').value = ''; gespeichert(); $('sn').focus(); },
   unterneu(a) { const t = wert('un'); if (!t) return; const { x } = punkt(a); (x.u = x.u || []).push({ t, done: false }); $('un').value = ''; gespeichert(); $('un').focus(); },
   ideeneu() { const t = wert('in'), a = V.idee || 'kauf'; if (!t) return; const x = IDEE(a, t); if (a === 'geschenk') x.w = V.fuer = wert('iw'); $('in').value = ''; schonDa('ideen', x); sag('Gemerkt', () => { S.ideen.splice(S.ideen.indexOf(x), 1); }); }

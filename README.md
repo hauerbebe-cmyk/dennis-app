@@ -1,6 +1,6 @@
 # 🏃 Dennis-App
 
-Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und bei jedem geschafften Habit heller wird: Habits, Journal und ein Board für alles andere, also Sport, ToDos, Finanzen, Kochen, Lesen, Musik, Hobbys, Listen, Ideen und Essen. Läuft als Web-App auf dem Homescreen.
+Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und bei jedem geschafften Habit heller wird: Habits, Journal und ein Board für alles andere, also Sport, ToDos, Finanzen, Kochen, Lesen, Musik, Hobbys, Listen, Köln, Rezepte, Ideen, Essen und ein Vision Board. Läuft als Web-App auf dem Homescreen.
 
 ## Aufbau
 - `index.html` – Rahmen der App
@@ -11,6 +11,8 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/medien.js` – Bücher, Rätsel, Konzerte und Alben. Daten von [Open Library](https://openlibrary.org/), [MusicBrainz](https://musicbrainz.org/) und dem [Cover Art Archive](https://coverartarchive.org/), höchstens eine MusicBrainz-Anfrage pro Sekunde
 - `app/essen.js` – Essen eintippen, scannen oder schätzen. Ohne Netz warten Einträge auf dem Gerät. `app/lebensmittel.js` – Richtwerte und Suche bei [Open Food Facts](https://world.openfoodfacts.org/), nutzt auch `klassik.html`
 - `app/hobbys.js` – Hobbys nach Zeit und Kategorie, Bildschirmzeit, freie Listen
+- `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
+- `app/koeln.js` – Orte in Köln mit Import aus Google Takeout, dazu S12 und S19 ab Lövenich von [Transitous](https://transitous.org/sources/), höchstens eine Abfrage pro Minute
 - `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
 - `app/kochideen.js` – vegane Gerichtideen je Küche
 - `app/erinnern.js` und `sw.js` – Erinnerungen aufs Handy, verschickt alle 5 Minuten aus der Datenbank (`update_4.sql`)

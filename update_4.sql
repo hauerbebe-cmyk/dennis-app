@@ -1,4 +1,4 @@
--- Update 4: Erinnerungen aufs Handy und Trainingsplan zum Anpassen.
+-- Update 4: Erinnerungen aufs Handy, Trainingsplan zum Anpassen, Teilen aus anderen Apps.
 -- Einmal komplett in den Supabase SQL Editor kopieren und auf "Run" tippen.
 -- Legt nur Neues an. An deinen bisherigen Daten ändert sich nichts, mehrfach ausführen schadet nicht.
 --
@@ -238,6 +238,41 @@ drop policy if exists "plan_edits angemeldet" on public.plan_edits;
 create policy "plan_edits angemeldet" on public.plan_edits for all to authenticated using (true) with check (true);
 revoke all on public.plan_edits from anon;
 grant select, insert, update, delete on public.plan_edits to authenticated, service_role;
+
+-- ---- Teilen aus anderen Apps (iPhone-Kurzbefehl). Der persönliche Schlüssel darf nur eins: etwas in deinen Eingang legen.
+create table if not exists public.teil_schluessel (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade, schluessel text not null unique);
+create table if not exists public.geteilt (
+  id bigint generated always as identity primary key, user_id uuid not null references auth.users(id) on delete cascade,
+  inhalt text not null, am timestamptz not null default now());
+alter table public.teil_schluessel enable row level security;
+alter table public.geteilt enable row level security;
+revoke all on public.teil_schluessel, public.geteilt from anon, authenticated;
+grant select, delete on public.geteilt to authenticated;
+drop policy if exists "nur meine" on public.geteilt;
+create policy "nur meine" on public.geteilt for all to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+create or replace function public.teilen_schluessel(neu boolean default false) returns text language plpgsql volatile security definer set search_path = '' as $$
+declare u uuid := auth.uid(); s text;
+begin
+  if u is null then raise exception 'nicht angemeldet'; end if;
+  if not neu then select schluessel into s from public.teil_schluessel where user_id = u; if s is not null then return s; end if; end if;
+  s := encode(extensions.gen_random_bytes(24), 'hex');
+  insert into public.teil_schluessel (user_id, schluessel) values (u, s) on conflict (user_id) do update set schluessel = excluded.schluessel; return s;
+end $$;
+
+create or replace function public.merken(schluessel text, inhalt text) returns text language plpgsql volatile security definer set search_path = '' as $$
+declare u uuid; t text := left(trim(coalesce(inhalt, '')), 4000);
+begin
+  select k.user_id into u from public.teil_schluessel k where k.schluessel = merken.schluessel;
+  if u is null then return 'Der Schlüssel stimmt nicht'; end if;
+  if t = '' then return 'Da kam nichts an'; end if;
+  if (select count(*) from public.geteilt g where g.user_id = u) >= 200 then return 'Der Eingang ist voll'; end if;
+  insert into public.geteilt (user_id, inhalt) values (u, t); return 'Gemerkt';
+end $$;
+revoke all on function public.teilen_schluessel(boolean), public.merken(text, text) from public, anon, authenticated;
+grant execute on function public.teilen_schluessel(boolean) to authenticated;
+grant execute on function public.merken(text, text) to anon, authenticated;
 
 select cron.schedule('dennis-erinnern', '*/5 * * * *', 'select push.takt()');
 notify pgrst, 'reload schema';
