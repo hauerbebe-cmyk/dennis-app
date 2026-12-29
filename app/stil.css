@@ -46,3 +46,4 @@ summary{font-weight:650;min-height:28px;cursor:pointer}details>*+*{margin-top:16
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Kochen */
 .tipp-an{text-align:left;min-height:46px}.km{align-items:center;grid-template-columns:46px 1fr auto}.km.nun{box-shadow:inset 0 0 0 2px var(--licht)}.klog{display:grid;gap:8px}.klog .foto{margin:0}.klog .link{justify-self:start}
+#zb{flex:none}#zt{overflow-wrap:anywhere}
