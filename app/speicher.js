@@ -2,7 +2,7 @@
    Jede Zeile (Einstellung, Habit-Tag, Journal-Eintrag) wird einzeln verglichen, darum gehen
    auch Änderungen ohne Netz oder von zwei Geräten nicht verloren. */
 'use strict';
-const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag', 'themen', 'kochen', 'erinner', 'mig', 'rennen', 'schulden', 'buecher', 'lesetage', 'raetsel', 'konzerte', 'alben', 'ideen', 'listen', 'hobbys', 'hobbylog', 'schirm', 'hobbyan', 'rezepte', 'orte', 'vision', 'insta'];
+const KV = ['xp', 'coins', 'look', 'wear', 'own', 'deco', 'habits', 'routines', 'boss', 'wheel', 'expenses', 'shop', 'l', 'funde', 'tripDay', 'wort', 'plan', 'pr', 'auto', 'seit', 'tag', 'themen', 'kochen', 'erinner', 'mig', 'rennen', 'schulden', 'buecher', 'lesetage', 'raetsel', 'konzerte', 'alben', 'ideen', 'listen', 'hobbys', 'hobbylog', 'schirm', 'hobbyan', 'rezepte', 'orte', 'vision', 'insta', 'jchips'];
 const js = (v) => v === undefined ? undefined : JSON.stringify(v, (_, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, k) => { o[k] = x[k]; return o; }, {}) : x);
 
 const Geraet = (() => {
@@ -10,6 +10,9 @@ const Geraet = (() => {
   const tu = async (art, f) => { const d = await auf(); return new Promise((ok, nein) => { const t = d.transaction('kv', art), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => nein(t.error); }); };
   return { lies: (k) => tu('readonly', (s) => s.get(k)).catch(() => undefined), setz: (k, v) => tu('readwrite', (s) => s.put(v, k)), weg: (k) => tu('readwrite', (s) => s.delete(k)).catch(() => {}), leer: () => tu('readwrite', (s) => s.clear()).catch(() => {}) };
 })();
+
+/* Stimmung pro Tag: der Abend zählt vor dem Morgen */
+const tageAus = (l) => { const t = {}, a = {}; l.forEach((e) => { if (e.mood == null) return; const ab = e.typ !== 'morgen'; if (t[e.k] === undefined || (ab && !a[e.k])) { t[e.k] = e.mood; a[e.k] = ab; } }); return t; };
 
 class Speicher {
   constructor(sb, uid) { this.sb = sb; this.uid = uid; this.base = new Map(); this.def = new Map(); this.status = 'laden'; this.zuletzt = null; this.ruf = () => {}; this.hol = null; }
@@ -28,7 +31,7 @@ class Speicher {
     m.forEach((v, key) => { const [a, b, c] = key.split('|'); if (a === 'log') (logs[b] = logs[b] || {})[c] = +v; else if (a === 'jour') entries.push({ id: +b, ...JSON.parse(v) }); else if (b === 'tag') { const t = JSON.parse(v); s.tagK = t.tagK; s.energy = t.energy; s.treats = t.treats; s.ord = { [t.tagK]: t.ord || [] }; } else s[b] = JSON.parse(v); });
     if (s.habits) s.habits = s.habits.map((h) => ({ ...h, log: logs[h.id] || {} }));
     s.entries = entries.sort((a, b) => a.k === b.k ? b.id - a.id : a.k < b.k ? 1 : -1);
-    s.tage = {}; s.entries.forEach((e) => { if (e.mood !== null && s.tage[e.k] === undefined) s.tage[e.k] = e.mood; });
+    s.tage = tageAus(s.entries);
     return s;
   }
   // ---- Gerät
