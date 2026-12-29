@@ -12,7 +12,9 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/essen.js` – Essen eintippen, scannen oder schätzen. Ohne Netz warten Einträge auf dem Gerät. `app/lebensmittel.js` – Richtwerte und Suche bei [Open Food Facts](https://world.openfoodfacts.org/), nutzt auch `klassik.html`
 - `app/hobbys.js` – Hobbys nach Zeit und Kategorie, Bildschirmzeit, freie Listen
 - `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
-- `app/koeln.js` – Orte in Köln mit Import aus Google Takeout, dazu S12 und S19 ab Lövenich von [Transitous](https://transitous.org/sources/), höchstens eine Abfrage pro Minute
+- `app/koeln.js` – Orte in Köln mit Import aus Google Takeout
+- `app/bahn.js` – S12 und S19 ab Lövenich bildlich, mit Zugposition. Abfahrten und Zuglauf von [Transitous](https://transitous.org/sources/), nur bei sichtbarer Seite und höchstens einmal pro Minute
+- `app/statistik.js` – Habits, die sich selbst abhaken oder einen Wert brauchen, und die Statistik
 - `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
 - `app/kochideen.js` – vegane Gerichtideen je Küche
 - `app/erinnern.js` und `sw.js` – Erinnerungen aufs Handy, verschickt alle 5 Minuten aus der Datenbank (`update_4.sql`)

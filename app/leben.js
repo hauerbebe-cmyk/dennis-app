@@ -1,7 +1,7 @@
 /* Leben: ein Board mit allen Bereichen, dazu ToDos und Ideen.
    Eingaben mit data-o="liste.id.feld" speichern sich von selbst, AKT.um und AKT.sw schalten Felder um. */
 'use strict';
-const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', koeln: '#5A5699', bahn: '#33566B', vision: '#7A3F58', essen: '#4A7038' };
+const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', koeln: '#5A5699', bahn: '#33566B', vision: '#7A3F58', stat: '#6A4B3C', essen: '#4A7038' };
 const bseite = (b, t, inhalt, s) => seite(t, inhalt, s, undefined, FB[b]);
 const euro = (v) => komma(v, v % 1 ? 2 : 0) + ' €', tage = (k) => Math.round((ausK(k) - ausK(heuteK())) / 864e5), datum = (k, j) => lang(k, { weekday: 'short', day: 'numeric', month: 'short', ...(j || k.slice(0, 4) !== heuteK().slice(0, 4) ? { year: 'numeric' } : {}) });
 const wann = (k) => { const n = tage(k); return n < -1 ? `seit ${-n} Tagen fällig` : n === -1 ? 'seit gestern fällig' : n === 0 ? 'heute' : n === 1 ? 'morgen' : n < 7 ? lang(k, { weekday: 'long' }) : datum(k); };
@@ -26,11 +26,17 @@ function umzug() {
   neu('lesen', 'Eine Seite lesen', 'Eine einzige reicht', 'buecher', 'lila', 7); neu('raetsel', 'Ein Rätsel', 'Murdoku oder was anderes', 'puzzle', 'blau', 7); neu('platten', 'Platten hören', 'Drei pro Woche', 'platte', 'orange', 3, { woche: true });
   S.l.buch.forEach((x) => S.buecher.push({ ...BUCH(x.t), s: x.done ? 'gelesen' : 'will' })); [['film', 'film'], ['pod', 'pod'], ['bucket', 'traum']].forEach(([l, a]) => { S.l[l].forEach((x) => S.ideen.push({ ...IDEE(a, x.t), done: x.done })); S.l[l] = []; }); S.l.buch = [];
   S.mig = 1; }
+  if (S.mig < 2) {
   // 2: Habits werden gemeinsam neu gemacht, bis dahin pausieren alle außer Wiegen (Verlauf bleibt). Filme und Podcasts ziehen in die Listen.
   ['beine', 'wasser', 'joggen', 'fokus', 'ellie', 'arme', 'journal', 'morgen', 'lesen', 'raetsel', 'platten'].forEach((id) => { const h = S.habits.find((x) => x.id === id); if (h) h.aus = true; });
   const L = S.listen.find((x) => x.id === 'serien') || (S.listen.push({ id: 'serien', n: 'Serien und Filme', ic: 'film', col: 'blau', gr: ['Serie', 'Film', 'Doku'], f: 'Gesehen', st: true, p: [] }), S.listen[S.listen.length - 1]), zu = (x) => ({ id: x.id, t: x.t, done: !!x.done, n: x.n || '', li: x.li || '', ...(x.foto ? { foto: x.foto } : {}) }), pod = S.ideen.filter((x) => x.art === 'pod');
   L.p.push(...S.ideen.filter((x) => x.art === 'film').map(zu)); if (pod.length) S.listen.push({ id: 'podcasts', n: 'Podcasts', ic: 'kopfh', col: 'mint', gr: [], f: 'Gehört', st: true, p: pod.map(zu) });
-  S.ideen = S.ideen.filter((x) => !['film', 'pod'].includes(x.art)); S.mig = 2; merke();
+  S.ideen = S.ideen.filter((x) => !['film', 'pod'].includes(x.art)); S.mig = 2; }
+  // 3: die gemeinsam neu gemachten Habits
+  const da = (id) => S.habits.find((h) => h.id === id), k = heuteK(), hn = (x) => { const h = da(x.id); if (h) { const { log, ...r } = x; Object.assign(h, r); delete h.aus; } else S.habits.push(x); };
+  const w = da('wiegen') || HB('wiegen', 'Wiegen', '', 0, 'waage', 'rot', 5); hn({ ...w, mini: 'Wert eintragen, fertig' });
+  [HB('frueh', 'Vor 8:30 aufstehen', 'Füße auf den Boden reicht', 0, 'sonne', 'gelb', 7), HB('kreatin', 'Kreatin', 'Einfach ins Wasser rühren', 0, 'pille', 'blau', 7), HB('sport', 'Sport', 'Egal was, Hauptsache bewegt', 1, 'ball', 'orange', 2), HB('essen', 'Gut essen', 'Kurz eintragen, was es gab', 2, 'apfel', 'mint', 5), HB('lesen', 'Eine Seite lesen', 'Eine einzige reicht', 2, 'buecher', 'lila', 7), HB('medi', 'Meditieren', 'Drei Minuten reichen', 2, 'ruhe', 'mint', 2), HB('magnesium', 'Magnesium', 'Liegt am besten neben der Zahnbürste', 2, 'pille', 'lila', 7), HB('insta', 'Höchstens 1 Stunde Insta', 'Minuten eintragen', 2, 'handy', 'rot', 7)].forEach((h) => hn({ ...h, seit: k }));
+  S.habits.sort((a, b) => (a.aus ? 1 : 0) - (b.aus ? 1 : 0) || a.part - b.part); S.mig = 3; merke(); verknuepfe();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
@@ -89,6 +95,7 @@ ${kachel('hobbys', 'hobby', 'Hobbys', 'ball', S.hobbyan.h ? '<span class="wort">
 ${kachel('listen', 'listen', 'Listen', 'liste', S.listen.length, S.listen.slice(0, 2).map((x) => esc(x.n)).join(', ') || 'Leg dir eine an')}
 ${kachel('essen', 'essen', 'Essen', 'apfel', komma(kc), `von ${komma(kcalZiel(heuteK(), p))} kcal`)}
 ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`, 'ab Lövenich')}
+${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
 ${visionKachel()}</div><div class="board drei">${[['woche', 'Woche', 'kalender'], ['routinen', 'Routinen', 'sonne'], ['rad', 'Lebensrad', 'rad']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   todos() {
