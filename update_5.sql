@@ -8,7 +8,7 @@ begin
   if art = 'eigen' then return query select coalesce(nullif(trim(eigen), ''), 'Kurze Erinnerung'), ''::text, './'::text; return; end if;
   if art = 'journal' then
     if extract(hour from jetzt) < 14 then
-      if not exists (select 1 from public.journal x where x.user_id = u and x.date = heute and x.typ = 'morgen') then return query select 'Wie startest du in den Tag?'::text, 'Ein Mond reicht.'::text, './?auf=journal'::text; end if;
+      if not exists (select 1 from public.journal x where x.user_id = u and x.date = heute and x.typ = 'morgen') then return query select 'Was wird heute dein Highlight?'::text, 'Eine Sache reicht.'::text, './?auf=journal'::text; end if;
     elsif not exists (select 1 from public.journal x where x.user_id = u and x.date = heute and x.typ <> 'morgen') then return query select 'Wie war dein Tag?'::text, 'Ein Satz oder ein Mond reicht.'::text, './?auf=journal'::text; end if;
     return;
   end if;

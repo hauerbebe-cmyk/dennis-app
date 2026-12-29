@@ -14,7 +14,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
 - `app/koeln.js` – Orte in Köln mit Import aus Google Takeout
 - `app/bahn.js` – S12 und S19 ab Lövenich bildlich, mit Zugposition. Abfahrten und Zuglauf von [Transitous](https://transitous.org/sources/), nur bei sichtbarer Seite und höchstens einmal pro Minute
-- `app/journal.js` – Journal für morgens und abends in kleinen Schritten, speichert von selbst
+- `app/journal.js` – Journal in kleinen Schritten, morgens mit Highlight und Dank, abends mit ToDos für morgen, speichert von selbst
 - `app/statistik.js` – Habits, die sich selbst abhaken oder einen Wert brauchen, und die Statistik
 - `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
 - `app/kochideen.js` – vegane Gerichtideen je Küche

@@ -57,8 +57,8 @@ function dran() {
   fuerHeute().filter((h) => !ok(h, k) && h.part <= t).sort((a, b) => b.part - a.part).filter((h) => h.id !== 'insta' || S.insta.d[k] == null).forEach((h) => l.push(HEXTRA[h.id] ? { id: h.id, t: h.name, s: h.mini, ...HEXTRA[h.id] } : { id: h.id, t: h.name, s: h.woche ? `${inWoche(h, k)} von ${h.ziel} diese Woche` : h.soll > 1 ? `${h.log[k] || 0} von ${h.soll} ${h.einheit}`.trim() : h.mini, a: () => setz(h.id, k, (h.log[k] || 0) + 1), k: h.soll > 1 ? 'Eins mehr' : 'Erledigt' }));
   if (istTraining(p) && !p.done) l.push({ t: p.title, s: planText(p), a: planHaken, k: 'Erledigt' });
   const g = t ? kochNaechstes() : null; if (g) { const f = kochFehlt(g); l.push({ t: g.t, s: f.length ? 'Kochen, vorher einkaufen: ' + kurzListe(f) : 'Kochen, alles ist da', a: () => AKT.auf(f.length ? 'keinkauf' : 'gericht/' + g.id), k: f.length ? 'Zum Einkauf' : 'Zum Gericht' }); }
-  if (jFehlt()) l.push({ t: t ? 'Kurz auf den Tag schauen' : 'Kurz ankommen', s: 'Journal, ein Mond reicht', a: () => AKT.tab('journal'), k: 'Eintragen' });
-  todoVorschlag().forEach(({ L, x }) => l.push({ t: x.t, s: [L.n, x.d ? wann(x.d) : ''].filter(Boolean).join(', '), a: () => todoHaken(L.id, x.id), k: 'Erledigt' }));
+  if (jFehlt()) l.push({ t: t ? 'Kurz auf den Tag schauen' : 'Dein Highlight für heute', s: t ? 'Journal, ein Mond reicht' : 'Journal, eine Sache reicht', a: () => AKT.tab('journal'), k: 'Eintragen' });
+  const hi = jHigh(heuteK()); todoVorschlag().forEach(({ L, x }) => l.push({ t: x.t, s: hi && hi.t === x.t ? 'Dein Highlight' + (hi.w ? ', ' + hi.w.toLowerCase() : '') : [L.n, x.d ? wann(x.d) : ''].filter(Boolean).join(', '), a: () => todoHaken(L.id, x.id), k: 'Erledigt' }));
   return l;
 }
 
