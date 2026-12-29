@@ -6,6 +6,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `index.html` – Rahmen der App
 - `app/app.js` – Logik und alle Ansichten, `app/stil.css` – Aussehen in Hell und Dunkel
 - `app/welt.js` – 3D-Köln mit Sonnenstand und Wetter, `app/wetter.js` – Wetter für Köln von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+- `app/kochen.js` – Kochen: Jahresplan, Gerichte, Einkauf, Gewürze, Utensilien, Kochlog
 - `app/speicher.js` – Gerät und Datenbank, `app/start.js` – Login
 - `klassik.html` – die ältere Ansicht (Essen mit Barcode, ganzer Trainingsplan, Garmin-Verläufe), aus der App verlinkt
 - `schema.sql`, `update_2.sql`, `update_3.sql` – Datenbank, in dieser Reihenfolge
