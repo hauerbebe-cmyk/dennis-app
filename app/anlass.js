@@ -1,9 +1,15 @@
 /* Besondere Tage in der Szene. Silvester: ab 18 Uhr vereinzelt Raketen, rund um Mitternacht richtig Feuerwerk über dem Dom. */
 'use strict';
 const Anlass = {
-  probe: 0, // für die Vorschau: Stärke von Hand
-  staerke(d = new Date()) { if (this.probe) return this.probe; const m = d.getMonth(), t = d.getDate(), u = d.getHours() + d.getMinutes() / 60; if (m === 11 && t === 31) return u >= 23.8 ? .5 : u >= 18 ? .1 : 0; if (m === 0 && t === 1) return u < .75 ? 1 : u < 2 ? .35 : u < 4 ? .06 : 0; return 0; },
-  gruss(d = new Date()) { return d.getMonth() === 0 && d.getDate() === 1 ? 'Frohes Neues' : ''; }
+  probe: 0, art: '', // für die Vorschau: Stärke und Anlass von Hand
+  staerke(d = new Date()) { if (this.probe || this.art) return this.probe; const m = d.getMonth(), t = d.getDate(), u = d.getHours() + d.getMinutes() / 60; if (m === 11 && t === 31) return u >= 23.8 ? .5 : u >= 18 ? .1 : 0; if (m === 0 && t === 1) return u < .75 ? 1 : u < 2 ? .35 : u < 4 ? .06 : 0; return this.geb(d) && u >= 19 ? .12 : 0; },
+  ostern(j) { const a = j % 19, b = j / 100 | 0, c = j % 100, d = b >> 2, e = b % 4, f = (b + 8) / 25 | 0, g = (b - f + 1) / 3 | 0, h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451 | 0, n = h + l - 7 * m + 114; return new Date(j, (n / 31 | 0) - 1, n % 31 + 1); },
+  karneval(d = new Date()) { if (this.art) return this.art === 'karneval'; if (d.getMonth() === 10 && d.getDate() === 11) return true; const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - this.ostern(d.getFullYear())) / 864e5); return n >= -52 && n <= -47; }, // Weiberfastnacht bis Veilchendienstag
+  advent(d = new Date()) { if (this.art) return this.art === 'advent'; const m = d.getMonth(), t = d.getDate(); if (m === 0) return t <= 6; const h = new Date(d.getFullYear(), 11, 24), vier = 24 - h.getDay(), erster = new Date(d.getFullYear(), 11, vier - 21); return d >= erster; },
+  geb(d = new Date()) { return typeof S !== 'undefined' && !!S && !!S.geb && dk(d).slice(5) === S.geb; },
+  /* 0 nichts, 1 Spieltag auswärts, 2 Heimspiel */
+  spiel(d = new Date()) { if (this.art) return this.art === 'betze' ? 2 : 0; const s = typeof fckSpiel === 'function' && typeof S !== 'undefined' && S ? fckSpiel(dk(d)) : null; return s ? (s.heim ? 2 : 1) : 0; },
+  gruss(d = new Date()) { return this.geb(d) ? 'Alles Gute' : d.getMonth() === 0 && d.getDate() === 1 ? 'Frohes Neues' : this.karneval(d) ? 'Alaaf' : ''; }
 };
 class Feuerwerk {
   constructor(w) {
@@ -22,4 +28,22 @@ class Feuerwerk {
       x.e.visible = true; x.e.position.set(x.x, x.y, x.z); x.m.uniforms.a.value = a; x.k.position.set(x.x, x.y, x.z); x.k.material.color.copy(x.m.uniforms.c.value); x.k.scale.setScalar(13); x.k.material.opacity = .75 * Math.exp(-a * 2.4); x.o.visible = true; x.o.position.x = x.x * .8; x.o.material.color.copy(x.m.uniforms.c.value); x.o.material.opacity = .3 * Math.exp(-a * 1.6); if (a > 3.1) { x.t = -1; x.e.visible = x.k.visible = x.o.visible = false; } }
   }
 }
-{ const bild = Welt.prototype.bild; Welt.prototype.bild = function (dt) { const n = performance.now(); if (!(this.anT > n)) { this.anT = n + 5000; this.an = Anlass.staerke(); } if (this.an && !this.fw) this.fw = new Feuerwerk(this); if (this.fw) this.fw.tick(dt, this.an); bild.call(this, dt); }; }
+/* Konfetti: kleine Papierstücke, die sich beim Fallen drehen */
+function konfetti(w) {
+  const T = THREE, n = 420, p = [], q = [], c = [], F = [0xd4352f, 0xf6f3ec, 0xf2b33d, 0x3f8f6b, 0x3b78b8, 0xd4352f, 0xf6f3ec].map((x) => new T.Color(x)); for (let i = 0; i < n; i++) { p.push((Math.random() - .5) * 26, Math.random() * 18, Math.random() * 30 - 12); q.push(.5 + Math.random() * .8, Math.random() * 7); const f = F[Math.random() * 7 | 0]; c.push(f.r, f.g, f.b); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('q', new T.Float32BufferAttribute(q, 2)); g.setAttribute('f', new T.Float32BufferAttribute(c, 3));
+  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, px: { value: w.r.getPixelRatio() }, h: { value: 1 } }, vertexShader: 'attribute vec2 q;attribute vec3 f;uniform float t,px;varying vec3 c;varying float a;void main(){vec3 p=position;p.y=mod(p.y-t*.9*q.x,18.);p.x+=sin(t*q.x+q.y)*.6;c=f;a=t*2.4*q.x+q.y;vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=px*(3.2+q.x*2.2)*40./-v.z;gl_Position=projectionMatrix*v;}', fragmentShader: 'uniform float h;varying vec3 c;varying float a;void main(){vec2 p=gl_PointCoord-.5;float s=sin(a*.6),k=cos(a*.6);p=vec2(p.x*k-p.y*s,p.x*s+p.y*k);p.y/=max(.18,abs(sin(a)));if(abs(p.x)>.3||abs(p.y)>.3)discard;gl_FragColor=vec4(c*h*(.72+.28*abs(sin(a))),1.);}' });
+  const e = new T.Points(g, m); e.frustumCulled = false; w.s.add(e); return e;
+}
+/* Weihnachtsbaum auf der Domplatte */
+function baum(w) {
+  const T = THREE, g = new T.Group(); g.position.set(1.05, .84, -.55); w.s.add(g); const gr = w.mat(0x24503a); w.laub.push(gr); w.add(new T.CylinderGeometry(.09, .11, .5, 6), w.mat(0x4a3428), 0, .2, 0, g); [[.95, 1.3, .95], [.78, 1.2, 1.7], [.58, 1.1, 2.45], [.36, .9, 3.15]].forEach(([r, h, y]) => w.add(new T.ConeGeometry(r, h, 12), gr, 0, y, 0, g));
+  const F = [0xffc27a, 0xff6a55, 0xffe2ae]; g.li = []; for (let i = 0; i < 34; i++) { const u = i / 34, a = i * 2.4, r = .9 * (1 - u) + .1, y = .7 + u * 2.7, k = w.add(new T.SphereGeometry(.035, 6, 5), new T.MeshBasicMaterial({ color: F[i % 3] }), Math.cos(a) * r, y, Math.sin(a) * r, g); k.castShadow = false; if (Math.sin(a) > -.2) g.li.push(w.glanz(Math.cos(a) * r, y, Math.sin(a) * r + .04, .5, F[i % 3], .6, g)); }
+  g.stern = w.glanz(0, 3.75, .1, 1.5, 0xffe2ae, .9, g); w.r.shadowMap.needsUpdate = true; return g;
+}
+{ const bild = Welt.prototype.bild; Welt.prototype.bild = function (dt) {
+  const n = performance.now(); if (!(this.anT > n)) { this.anT = n + 5000; this.an = Anlass.staerke(); this.spiel = Anlass.spiel(); this.kar = Anlass.karneval() || Anlass.geb(); this.adv = Anlass.advent(); }
+  if (this.an && !this.fw) this.fw = new Feuerwerk(this); if (this.fw) this.fw.tick(dt, this.an);
+  if (this.kar && !this.kon) this.kon = konfetti(this); if (this.kon) { this.kon.visible = !!this.kar; this.kon.material.uniforms.t.value = this.t; this.kon.material.uniforms.h.value = .5 + .5 * (this.tag || 0); }
+  if (this.adv && !this.wb) this.wb = baum(this); if (this.wb) { if (this.wb.visible !== !!this.adv) { this.wb.visible = !!this.adv; this.r.shadowMap.needsUpdate = true; } const la = .25 + .75 * (this.la || 0); this.wb.li.forEach((q, i) => { q.material.opacity = la * (.5 + .25 * Math.sin(this.t * 1.6 + i * 1.9)); }); this.wb.stern.material.opacity = la * .95; }
+  bild.call(this, dt); }; }
