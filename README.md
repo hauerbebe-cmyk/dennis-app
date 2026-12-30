@@ -9,6 +9,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/leben.js` – das Board, ToDos und Ideen
 - `app/sport.js` – Wettbewerbe, Trainingsplan zum Anpassen, Garmin-Werte, Finanzen
 - `app/medien.js` – Bücher, Rätsel, Konzerte und Alben. Daten von [Open Library](https://openlibrary.org/), [MusicBrainz](https://musicbrainz.org/) und dem [Cover Art Archive](https://coverartarchive.org/), höchstens eine MusicBrainz-Anfrage pro Sekunde
+- `app/konzerte.js` – Konzerte in Köln aus dem Repo [koeln-konzert-tracker](https://github.com/hauerbebe-cmyk/koeln-konzert-tracker), liest dessen `known_events.json` und `status.json`
 - `app/essen.js` – Essen eintippen, scannen oder schätzen. Ohne Netz warten Einträge auf dem Gerät. `app/lebensmittel.js` – Richtwerte und Suche bei [Open Food Facts](https://world.openfoodfacts.org/), nutzt auch `klassik.html`
 - `app/hobbys.js` – Hobbys nach Zeit und Kategorie, Bildschirmzeit, freie Listen
 - `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
