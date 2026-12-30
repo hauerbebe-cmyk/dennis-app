@@ -1,0 +1,45 @@
+/* Eingang von Claude: Was Dennis im Chat sagt, kommt als fertiges Paket in „geteilt“ an und wird hier einsortiert.
+   Paket: {"claude":1,"id":"…","e":[{"art":"ort",…},{"art":"rezept",…},{"art":"text","t":"# Platten\n…"}]} */
+'use strict';
+const eIstPaket = (x) => /^\s*\{\s*"claude"\s*:/.test(x.inhalt || '');
+const ELISTEN = ['orte', 'rezepte', 'alben', 'buecher', 'konzerte', 'ideen', 'hobbys', 'vision', 'rennen'], ESEITE = { orte: 'ort/', rezepte: 'rezept/', alben: 'album/', buecher: 'buch/', konzerte: 'konzert/', ideen: 'idee/', hobbys: 'hobby/', rennen: 'rennen/' };
+const eListe = (p) => p === 'ged' ? S.l.ged : p === 'kbuch' ? S.kochen.buch : p === 'lohn' ? S.lohn.w : p === 'listen' ? S.listen : p.startsWith('L:') ? (S.listen.find((L) => L.id === p.slice(2)) || { p: [] }).p : S[p] || [];
+const eTeil = (k) => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; }, eKey = (x) => typeof x === 'string' ? '=' + x : String(x.id);
+const eAlle = () => { const m = new Map(), n = (p) => eListe(p).forEach((x) => m.set(p + '|' + eKey(x), x)); [...ELISTEN, 'ged', 'kbuch', 'lohn', 'listen'].forEach(n); S.listen.forEach((L) => n('L:' + L.id)); Object.keys(S.betze).forEach((k) => m.set('betze|' + k, S.betze[k])); return m; };
+const eFind = (k) => { const [p, id] = eTeil(k); return p === 'betze' ? S.betze[id] : eListe(p).find((x) => eKey(x) === id); }, eName = (k, x) => typeof x === 'string' ? x : x.t || x.n || (k.startsWith('betze|') ? x.g : '') || 'Eintrag';
+const eText = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200), eLink = (v) => /^https?:\/\//i.test(v || '') ? eText(v, 900) : '', eNum = (v, max) => v === '' || v == null || !isFinite(+v) ? '' : Math.max(0, Math.min(max, +v));
+async function eFoto(x, url) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(url || '')) return; const id = Date.now() * 100 + Math.floor(Math.random() * 100); fotos[id] = url; if (sp) await sp.fotoNeu(id, url); x.foto = id; }
+/* gibt es den Eintrag schon, werden nur die mitgeschickten Angaben geändert; der alte Stand bleibt für „Rückgängig“ */
+async function eLege(l, neu_, werte, foto, alt) {
+  const da = S[l].find((y) => (werte.li && y.li === werte.li) || fold(y.t).trim() === fold(neu_.t).trim()); if (!da) { Object.assign(neu_, werte); await eFoto(neu_, foto); S[l].unshift(neu_); return; }
+  alt.push([l + '|' + da.id, JSON.parse(JSON.stringify(da))]); Object.assign(da, werte); await eFoto(da, foto);
+}
+const nurDa = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
+const EPAKET = {
+  async ort(x, alt) { const t = eText(x.t, 120); if (!t) return; const pt = eNum(x.pt, 10), w = nurDa({ v: eText(x.v, 60), n: eText(x.n, 1000), li: eLink(x.li), art: OART.some((a) => a[0] === x.typ) ? x.typ : '', tg: (Array.isArray(x.tg) ? x.tg : []).map((q) => eText(q, 40)).filter(Boolean).slice(0, 8), pt, st: pt === '' ? '' : Math.max(1, Math.round(pt / 2)), s: pt !== '' || x.s === 'war' ? 'war' : x.s === 'will' ? 'will' : '' }); await eLege('orte', ORT(t, { art: ratArt(t) }), w, x.foto, alt); },
+  async rezept(x, alt) { const t = eText(x.t, 120); if (!t) return; const w = nurDa({ li: eLink(x.li), n: eText(x.n, 2000), gr: eText(x.gr, 30), por: eText(x.por, 60), zeit: eNum(x.zeit, 3000), kc: eNum(x.kc, 5000), pr: eNum(x.pr, 500), zut: (Array.isArray(x.zut) ? x.zut : []).map((z) => eText(z, 200)).filter(Boolean).slice(0, 80).map((z) => z.startsWith('#') ? { t: z.replace(/^#+\s*/, ''), done: false, kopf: true } : { t: z, done: false }), sch: (Array.isArray(x.sch) ? x.sch : [x.sch]).map((z) => eText(z, 2000)).filter(Boolean).slice(0, 60).join('\n') }); await eLege('rezepte', REZEPT(t, ''), w, x.foto, alt); },
+  text(x) { reinTu(reinLies(eText(x.t, 60000)).filter((a) => !a.frei)); }
+};
+async function eTu(p, am) {
+  const vor = eAlle(), alt = []; for (const x of Array.isArray(p.e) ? p.e : []) { try { if (EPAKET[x.art]) await EPAKET[x.art](x, alt); } catch (e) { console.warn('Eingang', x.art, e); } } todoIds();
+  const neu_ = [...eAlle().keys()].filter((k) => !vor.has(k)); S.eing.unshift({ id: eText(p.id, 80), k: dk(new Date(am || Date.now())), neu: neu_, alt, ok: false }); S.eing.length = Math.min(S.eing.length, 30); return neu_.length + alt.length;
+}
+let eLauf = false;
+async function eHol(zeilen) {
+  if (eLauf || !zeilen.length || !sp || sp.status !== 'ok') return; eLauf = true; let n = 0; const fertig = [];
+  try {
+    for (const z of zeilen.slice().sort((a, b) => a.am < b.am ? -1 : 1)) { let p; try { p = JSON.parse(z.inhalt); } catch (e) { console.warn('Eingang unlesbar', z.id); continue; } if (p.claude !== 1 || !p.id) continue; if (!S.eing.some((q) => q.id === eText(p.id, 80))) n += await eTu(p, z.am); fertig.push(z.id); }
+    if (n) { gespeichert(); sag(n === 1 ? 'Claude hat dir was reingelegt' : `Claude hat dir ${n} Sachen reingelegt`); } else if (fertig.length) merke();
+    for (let i = 0; i < 40 && fertig.length; i++) { await new Promise((f) => setTimeout(f, 1500)); if (sp.status !== 'ok' || sp.offen(S)) continue; const { error } = await sb.from('geteilt').delete().in('id', fertig).then((x) => x, (e) => ({ error: e })); if (error) console.warn('Eingang', error); break; } // erst löschen, wenn alles gesichert ist
+  } finally { eLauf = false; }
+}
+const eZiel = (k) => { const [p, id] = eTeil(k); return ESEITE[p] ? ESEITE[p] + id : p === 'ged' ? 'todo/ein~' + id : p.startsWith('L:') ? `stueck/${p.slice(2)}~${id}` : p === 'listen' ? 'sammlung/' + id : { kbuch: 'kbuch', lohn: 'lohn', betze: 'betze', vision: 'vision' }[p] || 'fehlt'; };
+const eWas = (k) => { const p = eTeil(k)[0]; return { orte: 'Ort', rezepte: 'Rezept', alben: 'Platte', buecher: 'Buch', konzerte: 'Konzert', ideen: 'Idee', hobbys: 'Hobby', vision: 'Vision Board', rennen: 'Wettbewerb', ged: 'ToDo', kbuch: 'Kochbuch', lohn: 'Belohnung', betze: 'Stadion', listen: 'Neue Liste' }[p] || (p.startsWith('L:') ? (S.listen.find((L) => L.id === p.slice(2)) || {}).n || 'Liste' : ''); };
+const eKarte = () => S.eing.filter((q) => !q.ok).slice(0, 3).map((q) => { const l = [...q.neu.map((k) => [k, '']), ...q.alt.map(([k]) => [k, ', geändert'])].map(([k, z]) => [k, eFind(k), z]).filter((y) => y[1]); if (!l.length) return ''; return kopf('Von Claude', `<button class="link" data-a="eweg:${esc(q.id)}">Rückgängig</button>`) + `<section class="karte dicht">${l.slice(0, 5).map(([k, x, z]) => zeile('auf:' + eZiel(k), 'plus', 'orange', eName(k, x), eWas(k) + z)).join('')}${l.length > 5 ? `<div class="zl"><span class="s">und ${l.length - 5} mehr</span></div>` : ''}<button class="zl link" data-a="eok:${esc(q.id)}">Passt so</button></section>`; }).join('');
+Object.assign(AKT, {
+  eok(id) { const q = S.eing.find((x) => x.id === id); if (q) { q.ok = true; q.alt = []; gespeichert(); } },
+  eweg(id) {
+    const q = S.eing.find((x) => x.id === id); if (!q) return; q.neu.slice().reverse().forEach((k) => { const [p, i] = eTeil(k), x = eFind(k); if (!x) return; if (p === 'betze') { delete S.betze[i]; return; } const l = eListe(p); l.splice(l.indexOf(x), 1); if (x.foto && sp) sp.fotoWeg(x.foto); });
+    q.alt.forEach(([k, a]) => { const x = eFind(k); if (!x) return; if (x.foto && x.foto !== a.foto && sp) sp.fotoWeg(x.foto); Object.keys(x).forEach((f) => { delete x[f]; }); Object.assign(x, a); }); q.ok = true; q.neu = []; q.alt = []; buzz(); gespeichert(); sag('Wieder raus');
+  }
+});
