@@ -41,8 +41,8 @@ Object.assign(AKT, {
   mliste(i) { V.ml[i].an = !V.ml[i].an; mWahl(); zeig(); },
   mapsok() {
     let neuN = 0, akt = 0; const alt = JSON.stringify(S.orte), karte = (l) => /maps|goo\.gl/.test(l || '');
-    V.mr.forEach((x) => { // gleicher Link ist derselbe Ort, gleicher Name mit anderem Link eine andere Filiale
-      const n = fold(x.t).trim(), e = (x.li && S.orte.find((y) => y.li === x.li)) || S.orte.find((y) => { const m = fold(y.t).trim(); return !(x.li && karte(y.li)) && (m === n || (m.length > 4 && !y.li && n.startsWith(m + ' '))); });
+    V.mr.sort((a, b) => !!a.rez - !!b.rez).forEach((x) => { // erst Listen, dann Bewertungen; gleicher Link ist derselbe Ort, gleicher Name mit anderem Link eine andere Filiale
+      const n = fold(x.t).trim(), e = (x.li && S.orte.find((y) => y.li === x.li)) || S.orte.find((y) => { const m = fold(y.t).trim(); return !(x.li && !x.rez && karte(y.li)) && (m === n || (m.length > 4 && !y.li && n.startsWith(m + ' '))); });
       if (e) { let g = false; if ((x.st || x.war) && e.s === 'will') { e.s = 'war'; g = true; } if (x.st && !e.st) { e.st = x.st; g = true; } if (x.pt && !e.pt) { e.pt = x.pt; g = true; } if (x.n && !e.n) { e.n = x.n; g = true; } if (x.tg && x.tg.length && !oTg(e).length) { e.tg = x.tg; g = true; } const v = veedel(x.a) || x.v; if (v && !e.v) { e.v = v; g = true; } if (x.li && !e.li) { e.li = x.li; g = true; } if (g) akt++; return; }
       const tg = x.tg || [], war = x.rez || x.war, o = ORT(x.t, { art: tg.some((q) => /^(caf[eé]|eis)/i.test(q)) ? 'cafe' : tg.length ? 'essen' : ratArt(x.t + ' ' + (x.liste || '')), v: veedel(x.a) || x.v, s: war ? 'war' : V.mrs || 'will', st: x.st, pt: x.pt || '', tg, n: x.n, li: x.li, k: x.rez ? x.k : '' }); o.id += neuN; S.orte.push(o); neuN++;
     });
