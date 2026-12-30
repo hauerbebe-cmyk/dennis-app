@@ -134,3 +134,4 @@ button.wt{text-align:left;width:100%;font:inherit;color:inherit}button.wt:active
 .rzp b{min-width:150px;text-align:center}.rzh{min-height:0;padding-top:16px}.rzh b{font-size:15px;color:var(--s)}.rzs .zl{align-items:flex-start;text-align:left}.rzs .zt{line-height:1.5}.rzn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fl2);font-weight:600;font-size:15px}
 .gitter.rz{gap:18px 12px}.rz .rzk b{font-family:inherit;font-weight:600;font-size:16px;line-height:1.3;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .foto.rzf{width:100%;max-width:none;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover}
+.note{flex:none;min-width:44px;padding:6px 10px;border-radius:14px;background:var(--fl2);text-align:center;font-weight:600}

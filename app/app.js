@@ -201,3 +201,6 @@ function starteApp(o) {
   const wach = () => { pause(); if (document.hidden) { zuZeit = Date.now(); if (sp) { sofort(); if (sp.offen(S)) sp.schicke(() => S); } return; } licht(); holWetter(); if (Date.now() - versuch > 20000) gleich(); }; document.addEventListener('visibilitychange', wach); addEventListener('online', wach);
   setInterval(() => { if (document.hidden) return; licht(); holWetter(); if (S.tagK !== heuteK()) gleich(); }, 60000); setInterval(() => { const u = $('uhr'); if (u && V.lauf) u.textContent = restZeit(); }, 500);
 }
+/* Zeichnet die App neu, während die Dateiauswahl offen ist, hängt das Auswahlfeld in der Luft. Dann reicht es seine Auswahl trotzdem weiter. */
+let dateiFeld = null;
+document.addEventListener('click', (e) => { const t = e.target; if (!t || t.type !== 'file') return; dateiFeld = t; t.addEventListener('change', () => { if (t.isConnected) return; t.hidden = true; document.body.append(t); t.dispatchEvent(new Event('change', { bubbles: true })); setTimeout(() => t.remove(), 6e4); }, { once: true }); }, true);
