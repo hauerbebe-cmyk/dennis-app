@@ -96,7 +96,9 @@ function verknuepfe() { // Läufe und Gewicht haken den passenden Habit von selb
   const ab = dk(plus(new Date(), -60)), alt = new Set(S.auto), da = []; E.acts.forEach((a) => { if (LAUF.includes(a.type)) da.push(['a' + a.id, 'joggen', a.date]); }); E.weights.forEach((w) => { if (w.date >= ab && w.source !== 'start') da.push(['w' + w.date, 'wiegen', w.date]); }); habitAuto(ab).forEach((x) => da.push(x));
   esHabit(); const neu = da.filter(([id]) => !alt.has(id)); if (!neu.length) return; neu.forEach(([, id, k]) => { const h = S.habits.find((x) => x.id === id); if (h && !ok(h, k)) h.log[k] = h.soll; }); S.auto = da.map((x) => x[0]); merke();
 }
-function fotoUrl(id) { if (fotos[id]) return fotos[id]; if (fotos[id] === undefined && sp) { fotos[id] = ''; sp.foto(id).then((u) => { fotos[id] = u; zeig(); }, () => setTimeout(() => { delete fotos[id]; }, 20000)); } return ''; }
+const fotoAdr = new Map(); // kurze Adressen statt langer Bilddaten, sonst wird eine Seite mit vielen Fotos zäh
+function fotoKurz(id) { const u = fotos[id]; if (!u || !u.startsWith('data:')) return u || ''; const a = fotoAdr.get(id); if (a && a.u === u) return a.b; if (a) URL.revokeObjectURL(a.b); const s = atob(u.slice(u.indexOf(',') + 1)), y = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) y[i] = s.charCodeAt(i); const b = URL.createObjectURL(new Blob([y], { type: u.slice(5, u.indexOf(';')) })); fotoAdr.set(id, { u, b }); return b; }
+function fotoUrl(id) { if (fotos[id]) return fotoKurz(id); if (fotos[id] === undefined && sp) { fotos[id] = ''; sp.foto(id).then((u) => { fotos[id] = u; clearTimeout(fotoUrl.t); fotoUrl.t = setTimeout(zeig, 80); }, () => setTimeout(() => { delete fotos[id]; }, 20000)); } return ''; }
 const status = () => !sp ? ['', 'Vorschau, hier wird nichts gespeichert'] : ({ laden: ['g', 'Hole deinen Stand'], sichert: ['g', 'Wird gesichert'], ok: ['o', sp.fotoOffen ? 'Gesichert, ein Foto fehlt noch' : 'Alles gesichert' + (sp.zuletzt ? ', ' + uhr(sp.zuletzt) : '')], offline: ['g', 'Kein Netz. Ist auf dem Handy gesichert und geht später hoch.'], fehlt: ['r', 'Der Datenbank fehlt noch das Update 3. Bis dahin liegt alles nur auf diesem Gerät.'], fehler: ['r', 'Sichern hat nicht geklappt. Auf dem Handy ist alles da.' + (sp.fehler ? ' (' + sp.fehler + ')' : '')] })[sp.status];
 
 // ---- Licht und Wetter
@@ -199,3 +201,6 @@ function starteApp(o) {
   const wach = () => { pause(); if (document.hidden) { zuZeit = Date.now(); if (sp) { sofort(); if (sp.offen(S)) sp.schicke(() => S); } return; } licht(); holWetter(); if (Date.now() - versuch > 20000) gleich(); }; document.addEventListener('visibilitychange', wach); addEventListener('online', wach);
   setInterval(() => { if (document.hidden) return; licht(); holWetter(); if (S.tagK !== heuteK()) gleich(); }, 60000); setInterval(() => { const u = $('uhr'); if (u && V.lauf) u.textContent = restZeit(); }, 500);
 }
+/* Zeichnet die App neu, während die Dateiauswahl offen ist, hängt das Auswahlfeld in der Luft. Dann reicht es seine Auswahl trotzdem weiter. */
+let dateiFeld = null;
+document.addEventListener('click', (e) => { const t = e.target; if (!t || t.type !== 'file') return; dateiFeld = t; t.addEventListener('change', () => { if (t.isConnected) return; t.hidden = true; document.body.append(t); t.dispatchEvent(new Event('change', { bubbles: true })); setTimeout(() => t.remove(), 6e4); }, { once: true }); }, true);

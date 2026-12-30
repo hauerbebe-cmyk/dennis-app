@@ -10,7 +10,7 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Was du gerade liest', 'buecher', 'blau', 'lesen', () => S.buecher.filter((x) => x.s === 'lese').length, 'Dann zählt die App deine Seiten'],
   ['Leseliste', 'birne', 'mint', 'regal/will', () => S.buecher.filter((x) => x.s === 'will').length, 'Was du noch lesen willst'],
   ['Kochbücher', 'topf', 'orange', 'kbuch', () => S.kochen.buch.length > 1 ? S.kochen.buch.length : 0, 'Welche stehen bei dir?'],
-  ['Rezepte', 'besteck', 'gelb', 'rezepte', () => S.rezepte.length, 'Gespeicherte Links von Instagram zum Beispiel'],
+  ['Rezepte', 'besteck', 'gelb', 'rezepte', () => S.rezepte.length, 'Links, oder alles auf einmal aus Recipe Keeper'],
   ['Orte in Köln', 'ort', 'lila', 'koeln', () => S.orte.length, 'Deine Liste aus Google Maps'],
   ['Hobbys', 'ball', 'mint', 'hobbys', () => S.hobbys.length, 'Was du gern machst, mit ungefährer Dauer'],
   ['Serien und Filme', 'film', 'blau', 'sammlung/serien', () => (S.listen.find((x) => x.id === 'serien') || { p: [] }).p.length, 'Was du noch schauen willst'],
