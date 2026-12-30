@@ -1,8 +1,22 @@
-/* Empfängt Erinnerungen. Speichert bewusst nichts zwischen, damit Updates der App sofort ankommen. */
+/* Empfängt Erinnerungen und hält die App auf dem Gerät bereit, damit sie auch ohne Netz startet.
+   Die Startseite kommt immer zuerst aus dem Netz, damit Updates sofort da sind. Erst wenn alle ihre Dateien geladen sind, ersetzt sie den alten Stand. */
 'use strict';
 self.window = self; importScripts('config.js?v=2');
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+const LAGER = 'dennis-app', DAZU = ['app/figtree.woff2', 'app/serif.woff2', 'manifest.json'], start = () => new URL('./', self.registration.scope).href;
+async function merken(antwort) {
+  const c = await caches.open(LAGER), t = await antwort.clone().text(), l = [...t.matchAll(/(?:src|href)="((?!https?:|data:|#)[^"]+)"/g)].map((m) => m[1]).concat(DAZU).map((x) => new URL(x, self.registration.scope).href), da = (await c.keys()).map((r) => r.url), neu = l.filter((u) => !da.includes(u));
+  await Promise.all(neu.map(async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); await c.put(u, r); })); await c.put(start(), antwort); await Promise.all(da.filter((u) => u !== start() && !l.includes(u)).map((u) => c.delete(u)));
+}
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url), sc = new URL(self.registration.scope); if (e.request.method !== 'GET' || u.origin !== sc.origin || !u.pathname.startsWith(sc.pathname)) return; const pfad = u.pathname.slice(sc.pathname.length);
+  if (pfad === '' || pfad === 'index.html') { // höchstens vier Sekunden warten, dann der Stand vom Gerät
+    const netz = fetch(e.request), alt = () => caches.match(start()); e.waitUntil(netz.then((r) => r.ok && !r.redirected ? merken(r.clone()) : 0).catch(() => {}));
+    e.respondWith((async () => { const r = await Promise.race([netz.catch(() => null), new Promise((f) => setTimeout(f, 4000, null))]); return r || await alt() || netz; })()); return;
+  }
+  if (pfad.startsWith('app/') || /^(config\.js|manifest\.json|icon-)/.test(pfad)) e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});
 self.addEventListener('push', (e) => e.waitUntil((async () => {
   let n = null;
   try { // der Text kommt direkt aus der eigenen Datenbank
