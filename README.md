@@ -20,6 +20,8 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/stadt.js` – Stadion und alles, was mit guten Wochen dazukommt
 - `app/betze.js` – Spiele aus dem Kalender
 - `app/fokus.js` – Fokuszeit und Stadtwald
+- `app/sammeln.js` – die Sammlung zur Fokuszeit, alle Stücke und wie sie gezeichnet werden (nur hinten anhängen)
+- `app/fuellen.js` – was noch leer ist, und viele Einträge auf einmal einfügen
 - `app/lohn.js` – Lichter, Wünsche, Lostopf
 - `app/rueck.js` – Wochenrückblick, Zusammenhänge, Sicherung
 - `app/finden.js` – ein Feld für alles und die Suche

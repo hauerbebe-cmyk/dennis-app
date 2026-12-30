@@ -11,5 +11,5 @@ const Blick = { t: 0, da: false,
 /* vor, zurück oder Tabwechsel; merkt sich beim Zurückgehen, wie weit gescrollt war */
 const Gang = { tief: 0, y: [], tab: '',
   vor() { this.alt = scrollY; },
-  nach() { const n = V.weg.length, r = n > this.tief ? 'vor' : n < this.tief ? 'rueck' : 'tab', s = $('seite'); if (r === 'vor') { this.y.length = this.tief; this.y[this.tief] = this.alt; } const y = r === 'rueck' && this.tab === V.tab ? this.y[n] || 0 : 0; this.tief = n; this.tab = V.tab; s.classList.remove('vor', 'rueck', 'tab'); void s.offsetWidth; s.classList.add(r); scrollTo(0, y); }
+  nach() { const n = V.weg.length, r = n > this.tief ? 'vor' : n < this.tief ? 'rueck' : 'tab', s = $('seite'); if (r === 'vor') { this.y.length = this.tief; this.y[this.tief] = this.alt; } const y = r === 'rueck' && this.tab === V.tab ? this.y[n] || 0 : 0; this.tief = n; this.tab = V.tab; s.classList.remove('gvor', 'grueck', 'gtab'); void s.offsetWidth; s.classList.add('g' + r); scrollTo(0, y); }
 };

@@ -1,7 +1,7 @@
 /* Der Betze: Spiele kommen aus dem Google-Kalender (Termine mit „Kaiserslautern“ im Titel). S.betze: { Datum: { g, heim, da } } für Spiele, bei denen Dennis im Stadion war. */
 'use strict';
 FB.betze = '#8E2A2C';
-const FCK_ = /kaiserslautern/i, fckLies = (e) => { const t = e.title.replace(/\s+Herren\b.*$/, ''), m = t.split(/\s+[-–:]\s+/); if (!FCK_.test(t) || m.length < 2) return null; const heim = FCK_.test(m[0]); return { k: e.all_day ? e.starts_at.slice(0, 10) : dk(new Date(e.starts_at)), z: e.all_day ? '' : uhr(e.starts_at), heim, g: (heim ? m.slice(1).join(' ') : m[0]).trim() }; };
+const FCK_ = /kaiserslautern(?!\s*(?:II\b|2\b|U\s?\d|Frauen|Damen))/i, fckLies = (e) => { const t = e.title.replace(/^(?:\d+\s+)?tickets?\s+/i, '').replace(/\s+Herren\b.*$/, ''), m = t.split(/\s+[-–:]\s+/); if (!FCK_.test(t) || m.length < 2) return null; const heim = FCK_.test(m[0]); return { k: e.all_day ? e.starts_at.slice(0, 10) : dk(new Date(e.starts_at)), z: e.all_day ? '' : uhr(e.starts_at), heim, g: (heim ? m.slice(1).join(' ') : m[0]).trim() }; };
 const fckAlle = () => { const da = new Set(); return E.events.map(fckLies).filter((x) => x && !da.has(x.k) && da.add(x.k)).sort((a, b) => a.k < b.k ? -1 : 1); }, fckSpiel = (k) => fckAlle().find((x) => x.k === k), fckNaechstes = () => fckAlle().find((x) => x.k >= heuteK());
 const fckWo = (x) => x.heim ? 'auf dem Betze' : 'auswärts';
 const fckKarte = () => { const x = fckSpiel(heuteK()); return x ? `<button class="karte jetzt spiel" data-a="auf:betze"><span class="k">${x.heim ? 'Heimspiel auf dem Betze' : 'Lautern spielt auswärts'}</span><h2>${x.heim ? 'Gegen ' : 'Bei '}${esc(x.g)}</h2><span class="s">${x.z ? 'Heute um ' + x.z : 'Heute'}</span></button>` : ''; };
