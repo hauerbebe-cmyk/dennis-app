@@ -9,7 +9,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/leben.js` – das Board, ToDos und Ideen
 - `app/sport.js` – Wettbewerbe, Trainingsplan zum Anpassen, Garmin-Werte, Finanzen
 - `app/medien.js` – Bücher, Rätsel, Konzerte und Alben. Daten von [Open Library](https://openlibrary.org/), [MusicBrainz](https://musicbrainz.org/) und dem [Cover Art Archive](https://coverartarchive.org/), höchstens eine MusicBrainz-Anfrage pro Sekunde
-- `app/konzerte.js` – Konzerte in Köln aus dem Repo [koeln-konzert-tracker](https://github.com/hauerbebe-cmyk/koeln-konzert-tracker), liest dessen `known_events.json` und `status.json`
+- `app/konzerte.js` – Konzerte in Köln aus dem Repo [koeln-konzert-tracker](https://github.com/hauerbebe-cmyk/koeln-konzert-tracker), liest dessen `known_events.json` und `status.json`. Neue meldet die Datenbank alle 10 Minuten aus `neu.json` (`update_6.sql`)
 - `app/essen.js` – Essen eintippen, scannen oder schätzen. Ohne Netz warten Einträge auf dem Gerät. `app/lebensmittel.js` – Richtwerte und Suche bei [Open Food Facts](https://world.openfoodfacts.org/), nutzt auch `klassik.html`
 - `app/hobbys.js` – Hobbys nach Zeit und Kategorie, Bildschirmzeit, freie Listen
 - `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
@@ -24,13 +24,13 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/erinnern.js` und `sw.js` – Erinnerungen aufs Handy, verschickt alle 5 Minuten aus der Datenbank (`update_4.sql`)
 - `app/speicher.js` – Gerät und Datenbank, `app/start.js` – Login
 - `klassik.html` – die ältere Ansicht (alle Garmin-Verläufe), aus der App verlinkt
-- `schema.sql`, `update_2.sql`, `update_3.sql`, `update_4.sql`, `update_5.sql` – Datenbank, in dieser Reihenfolge
+- `schema.sql`, `update_2.sql`, `update_3.sql`, `update_4.sql`, `update_5.sql`, `update_6.sql` – Datenbank, in dieser Reihenfolge
 - Es gibt keinen Build. Bei Änderungen in `app/` die Versionsnummer `?v=` in `index.html` erhöhen.
 
 ## Einrichtung
 
 ### 1. Datenbank (Supabase)
-1. Supabase → Projekt `dennis-app` → links **SQL Editor** → Inhalt von `schema.sql` reinkopieren → **Run**. Danach genauso `update_2.sql`, `update_3.sql`, `update_4.sql` und `update_5.sql`.
+1. Supabase → Projekt `dennis-app` → links **SQL Editor** → Inhalt von `schema.sql` reinkopieren → **Run**. Danach genauso `update_2.sql`, `update_3.sql`, `update_4.sql`, `update_5.sql` und `update_6.sql`.
 2. **Authentication → Users → Add user → Create new user**: E-Mail + Passwort, Haken bei *Auto Confirm User*.
 3. **Authentication → Sign In / Providers**: *Allow new users to sign up* **ausschalten**.
 
