@@ -32,7 +32,7 @@ const anfang = () => ({
   themen: [['arbeit', 'Arbeit', 'laptop', 'blau'], ['zuhause', 'Zuhause', 'haus', 'rot'], ['leute', 'Familie und Freunde', 'herz', 'orange'], ['reisen', 'Reisen', 'koffer', 'mint']].map(([id, n, i, col]) => ({ id, n, ic: i, col, notiz: '', p: [] })),
   kochen: kochAnfang(), erinner: erinnerAnfang(), mig: 0,
   rennen: [{ id: 'koeln27', t: '21KÖLN', k: '2027-05-09', km: 21.1, o: 'Köln', z: '', an: false, e: '', n: '' }], schulden: [], buecher: [], lesetage: {}, raetsel: [], konzerte: [], alben: [], ideen: [],
-  listen: [{ id: 'kostueme', n: 'Kostümideen', ic: 'maske', col: 'lila', gr: ['Karneval', 'Halloween', 'Mottoparty'], f: 'Schon getragen', p: [] }, { id: 'serien', n: 'Serien und Filme', ic: 'film', col: 'blau', gr: ['Serie', 'Film', 'Doku'], f: 'Gesehen', st: true, p: [] }], hobbys: [], hobbylog: [], schirm: { d: {}, ziel: 180, hobby: 300 }, hobbyan: { h: '', s: 0 }, rezepte: [], orte: [], vision: [], insta: { d: {}, ziel: 60 }, jchips: []
+  listen: [{ id: 'kostueme', n: 'Kostümideen', ic: 'maske', col: 'lila', gr: ['Karneval', 'Halloween', 'Mottoparty'], f: 'Schon getragen', p: [] }, { id: 'serien', n: 'Serien und Filme', ic: 'film', col: 'blau', gr: ['Serie', 'Film', 'Doku'], f: 'Gesehen', st: true, p: [] }], hobbys: [], hobbylog: [], schirm: { d: {}, ziel: 180, hobby: 300 }, hobbyan: { h: '', s: 0 }, rezepte: [], orte: [], vision: [], insta: { d: {}, ziel: 60 }, jchips: [], konzertpush: { an: true }
 });
 
 let S, sp = null, sb = null, welt = null, E = { plan: [], events: [], acts: [], weights: [], coach: null, foods: [], favs: [], geteilt: [], daily: [], edits: {} };
