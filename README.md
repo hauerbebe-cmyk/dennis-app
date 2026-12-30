@@ -8,6 +8,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/welt.js` – 3D-Köln mit Sonnenstand und Wetter, `app/wetter.js` – Wetter für Köln von [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
 - `app/leben.js` – das Board, ToDos und Ideen
 - `app/sport.js` – Wettbewerbe, Trainingsplan zum Anpassen, Garmin-Werte, Finanzen
+- `app/garmin.js` – Garmin-Werte einzeln: Einschätzung, Gründe, Verlauf. Die Daten dafür baut `build.py` im Repo `garmin-dashboard`
 - `app/medien.js` – Bücher, Rätsel, Konzerte und Alben. Daten von [Open Library](https://openlibrary.org/), [MusicBrainz](https://musicbrainz.org/) und dem [Cover Art Archive](https://coverartarchive.org/), höchstens eine MusicBrainz-Anfrage pro Sekunde
 - `app/konzerte.js` – Konzerte in Köln aus dem Repo [koeln-konzert-tracker](https://github.com/hauerbebe-cmyk/koeln-konzert-tracker), liest dessen `known_events.json` und `status.json`. Neue meldet die Datenbank alle 10 Minuten aus `neu.json` (`update_6.sql`)
 - `app/essen.js` – Essen eintippen, scannen oder schätzen. Ohne Netz warten Einträge auf dem Gerät. `app/lebensmittel.js` – Richtwerte und Suche bei [Open Food Facts](https://world.openfoodfacts.org/), nutzt auch `klassik.html`
@@ -23,7 +24,7 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/kochideen.js` – vegane Gerichtideen je Küche
 - `app/erinnern.js` und `sw.js` – Erinnerungen aufs Handy, verschickt alle 5 Minuten aus der Datenbank (`update_4.sql`)
 - `app/speicher.js` – Gerät und Datenbank, `app/start.js` – Login
-- `klassik.html` – die ältere Ansicht (alle Garmin-Verläufe), aus der App verlinkt
+- `klassik.html` – die ältere Ansicht, nicht mehr verlinkt
 - `schema.sql`, `update_2.sql`, `update_3.sql`, `update_4.sql`, `update_5.sql`, `update_6.sql` – Datenbank, in dieser Reihenfolge
 - Es gibt keinen Build. Bei Änderungen in `app/` die Versionsnummer `?v=` in `index.html` erhöhen.
 
