@@ -16,7 +16,14 @@ Persönlicher Lebensplaner als kleines 3D-Köln, das dem echten Wetter folgt und
 - `app/merken.js` – Rezepte, Vision Board und Geteiltes aus anderen Apps (iPhone-Kurzbefehl ruft `merken` in der Datenbank auf, siehe `update_4.sql`)
 - `app/koeln.js` – Orte in Köln mit Import aus Google Takeout
 - `app/bahn.js` – S12 und S19 ab Lövenich bildlich, mit Zugposition. Abfahrten und Zuglauf von [Transitous](https://transitous.org/sources/), nur bei sichtbarer Seite und höchstens einmal pro Minute
-- `app/anlass.js` – besondere Tage in der 3D-Szene, bisher Silvester
+- `app/anlass.js` – besondere Tage in der 3D-Szene: Silvester, Karneval, Advent, Geburtstag, Spieltage
+- `app/stadt.js` – Stadion und alles, was mit guten Wochen dazukommt
+- `app/betze.js` – Spiele aus dem Kalender
+- `app/fokus.js` – Fokuszeit und Stadtwald
+- `app/lohn.js` – Lichter, Wünsche, Lostopf
+- `app/rueck.js` – Wochenrückblick, Zusammenhänge, Sicherung
+- `app/finden.js` – ein Feld für alles und die Suche
+- `app/moment.js` – Blick aufs Haus, Seitenübergänge
 - `app/rad.js` – Lebensrad, einmal die Woche acht Bereiche einschätzen
 - `app/runden.js` – Routinen, Schritt für Schritt, mit Habits und Journal verbunden
 - `app/journal.js` – Journal in kleinen Schritten, morgens mit Highlight und Dank, abends mit ToDos für morgen, speichert von selbst
