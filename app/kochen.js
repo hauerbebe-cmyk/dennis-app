@@ -24,7 +24,7 @@ const kIdeeZeile = (m, x) => { const an = m.g.some((g) => g.i === x.t); return `
 /* für „Heute“: nächstes Gericht und was heute gekocht wurde */
 const kochLos = () => heuteK() >= '2027-01-01', kochNaechstes = () => kochLos() && kM().g.find((g) => !g.done) || null;
 const kochHeute = () => { const k = heuteK(), z = new Set(S.kochen.log.filter((e) => e.k === k).map((e) => e.g)); S.kochen.m.forEach((m) => m.g.forEach((g) => { if (g.k === k) z.add(g.id); })); return z.size; };
-const kochZeile = () => { const g = kochNaechstes(); if (!g) return kochLos() && !kM().g.length ? zeile('auf:kochen', '', '', 'Kochen: ' + kM().n, 'Such dir was für diesen Monat aus') : ''; return zeile('auf:gericht/' + g.id, '', '', 'Kochen: ' + g.t, g.s || kM().n); };
+let kochZeile = () => { const g = kochNaechstes(); if (!g) return kochLos() && !kM().g.length ? zeile('auf:kochen', '', '', 'Kochen: ' + kM().n, 'Such dir was für diesen Monat aus') : ''; return zeile('auf:gericht/' + g.id, '', '', 'Kochen: ' + g.t, g.s || kM().n); };
 const kochIm = (im) => new Set([...S.kochen.log.filter((e) => im(e.k)).map((e) => e.g + e.k), ...S.kochen.m.flatMap((m) => m.g).filter((g) => g.k && im(g.k)).map((g) => g.id + g.k)]).size;
 const kStand = (m) => m.g.length ? `${m.g.filter((g) => g.done).length} von ${m.g.length} gekocht` : 'Noch nichts ausgesucht';
 const kWahl = (m) => `<button class="breit" data-a="auf:kideen/${m.id}">Aus ${KIDEEN[m.id].length} Ideen aussuchen</button>${zeileNeu('gneu', 'gerichtneu/' + m.id, 'Eigenes Gericht eintragen')}`;
@@ -37,6 +37,7 @@ Object.assign(SICHT, {
   kochen() {
     const m = kM(), i = kNun(), offen = m.g.find((g) => !g.done), gew = kGew(m), v = S.kochen.v.gew;
     return seite('Kochen', `<section class="karte jetzt"><div class="k">${heuteK() < '2027-01-04' ? 'Ab 4. Januar' : KMON[i]}</div><h2>${esc(m.n)}</h2><div class="s">${esc(m.t)}</div>${offen ? `<p>Als Nächstes: ${esc(offen.t)}</p><div class="kn"><button class="ja" data-a="auf:gericht/${offen.id}">Zum Gericht</button></div>` : `${m.g.length ? '<p>Alles gekocht. Lust auf noch eins?</p>' : ''}<div class="kn"><button class="ja" data-a="auf:kideen/${m.id}">Gerichte aussuchen</button></div>`}</section>
+${S.rezepte.length ? `<button class="karte jetzt gsk" data-a="auf:kochheute"><span class="zt"><b>Was koch ich heute?</b><span class="s">Drei Vorschläge aus deinen Rezepten</span></span>${I('weiter', 22)}</button>` : ''}
 ${kopf('Deine Gerichte', m.g.length ? `<span class="s">${kStand(m)}</span>` : '')}<section class="karte dicht">${kGerichte(m)}</section>${kWahl(m)}
 <button class="karte jetzt gsk" data-a="auf:geschmack"><span class="zt"><b>Geschmacksthesaurus</b><span class="s">Was passt zu Kürbis? ${Object.keys(AROMA).length} Zutaten zum Kombinieren</span></span>${I('weiter', 22)}</button>
 ${gew.length ? kopf('Diesen Monat probieren') + `<section class="karte dicht">${gew.map((x) => `<div class="zl"><span class="zt ${x.p ? 'durch' : ''}"><b>${esc(x.t)}</b></span>${kreis('kprob:' + x.id, x.p, x.t + ' probiert')}</div>`).join('')}<div class="zl s">${gew.some((x) => x.g !== 'Kräuter') ? 'Gewürze mit etwas Reis testen: roh, trocken geröstet, in Öl erhitzt.' : 'Pur riechen und probieren, dann roh und mitgekocht vergleichen.'}</div></section>` : ''}
