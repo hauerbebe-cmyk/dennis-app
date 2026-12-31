@@ -13,11 +13,12 @@ const gwLetzt = () => E.weights[E.weights.length - 1], gwHeute = () => E.weights
 const gwText = () => { const w = gwLetzt(), h = gwHeute(), v = E.weights.filter((x) => x.date <= dk(plus(new Date(), -6))).pop(); if (!w) return 'Noch kein Wert'; if (!h) return `Zuletzt ${komma(w.kg, 1)} kg, ${w.date === gestern() ? 'gestern' : datum(w.date)}`; const d = v ? h.kg - v.kg : 0; return Math.abs(d) >= .1 ? `${komma(Math.abs(d), 1)} kg ${d < 0 ? 'weniger' : 'mehr'} als vor einer Woche` : 'Heute eingetragen'; };
 const eingabe = (f, id, ph, x) => `<form class="neu hform" data-f="${f}"><input id="${id}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" ${x || ''}><button class="rund" aria-label="Speichern">${HAKEN}</button></form>`;
 const instaText = (k) => { const v = S.insta.d[k]; return v == null ? `${k === heuteK() ? 'Heute' : 'Gestern'} noch offen` : `${v} Min ${k === heuteK() ? 'heute' : 'gestern'}, ${v <= S.insta.ziel ? 'im Rahmen' : v - S.insta.ziel + ' zu viel'}`; };
-const breit = (h, f, s, u) => `<div class="h breit1 ${f ? 'fertig' : ''}"><div class="hb1">${ic(h.ic, h.col)}<span class="zt"><b>${esc(h.name)}</b><span class="s">${s}</span></span>${f ? `<span class="kr an"><i>${HAKEN}</i></span>` : ''}</div>${u}</div>`;
+/* Habits mit eigener Seite: gleiche Karte wie alle anderen, Antippen führt zum Eintragen */
+const zurSeite = (h, f, s, wohin) => `<button class="h zu ${f ? 'fertig' : ''}" data-a="auf:${wohin || 'habit/' + h.id}">${ic(h.ic, h.col)}<b>${esc(h.name)}</b><span class="s">${esc(s)}</span>${f ? `<span class="kr an"><i>${HAKEN}</i></span>` : `<span class="pf">${I('weiter', 20)}</span>`}</button>`;
 const HKARTE = {
-  wiegen: (h) => { const w = gwHeute(); return breit(h, ok(h, heuteK()), gwText(), eingabe('gewicht', 'kg', w ? komma(w.kg, 1) + ' kg, neu eintragen' : 'Heute in kg', 'inputmode="decimal"')); },
-  insta: (h) => { const k = insK(); return breit(h, ok(h, k), instaText(k), eingabe('insta', 'ig', k === heuteK() ? 'Minuten heute' : 'Minuten gestern', 'inputmode="text"')); },
-  essen: (h) => { const k = heuteK(), [n] = esSumme(k), z = kcalZiel(k, heutePlan(k)); return `<button class="h breit1 ${ok(h, k) ? 'fertig' : ''}" data-a="auf:essen"><div class="hb1">${ic(h.ic, h.col)}<span class="zt"><b>${esc(h.name)}</b><span class="s">${n ? `${komma(n)} von ${komma(z)} kcal${n > z * 1.05 ? ', drüber' : ''}` : h.mini}</span></span>${ok(h, k) ? `<span class="kr an"><i>${HAKEN}</i></span>` : `<span class="pf">${I('weiter', 20)}</span>`}</div><div class="bal"><i style="width:${Math.min(100, n / z * 100)}%"></i></div></button>`; }
+  wiegen: (h) => { const w = gwHeute(), l = gwLetzt(); return zurSeite(h, ok(h, heuteK()), w ? `Heute ${komma(w.kg, 1)} kg` : l ? `Zuletzt ${komma(l.kg, 1)} kg` : 'Noch kein Wert'); },
+  insta: (h) => { const k = insK(); return zurSeite(h, ok(h, k), instaText(k)); },
+  essen: (h) => { const k = heuteK(), [n] = esSumme(k); return zurSeite(h, ok(h, k), n ? `${komma(n)} von ${komma(kcalZiel(k, heutePlan(k)))} kcal` : h.mini, 'essen'); }
 };
 const HSEITE = {
   wiegen: () => { const l = E.weights.slice(-60); return `<section class="karte"><b>${gwText()}</b>${eingabe('gewicht', 'kg', 'Heute, zum Beispiel 92,4', 'inputmode="decimal"')}${verlauf(l, 'kg').replace('<svg', '<svg class="hv"')}</section>`; },
@@ -35,7 +36,7 @@ const uAn = (h, k, i) => { const n = h.log[k] || 0; return n > 1 || (n === 1 && 
 const uZeile = (h, u, i, tief) => `<div class="zl"><span class="zt"><b>${u.t}</b><span class="s">${uMass(h, u)}</span></span>${kreis(`ueb:${h.id}/${i}`, uAn(h, heuteK(), i), u.t)}</div>${tief ? `<p class="s ue">${u.w}</p>${u.h ? `<div class="stu"><span id="uz">${uSek(h)} Sekunden</span><button class="rund" data-a="usek:${h.id}/-5" ${uSek(h) <= 15 ? 'disabled' : ''} aria-label="5 Sekunden weniger">−</button><button class="rund" data-a="usek:${h.id}/5" ${uSek(h) >= 120 ? 'disabled' : ''} aria-label="5 Sekunden mehr">+</button></div><button class="breit" id="uk" data-a="ustart:${h.id}">Uhr starten</button>` : ''}` : ''}`;
 Object.keys(UEB).forEach((id) => {
   HEXTRA[id] = { k: 'Los geht’s', a: () => AKT.auf('habit/' + id) };
-  HKARTE[id] = (h) => `<div class="h breit1 ${ok(h, heuteK()) ? 'fertig' : ''}"><button class="hb1" data-a="auf:habit/${id}">${ic(h.ic, h.col)}<span class="zt"><b>${esc(h.name)}</b><span class="s">${esc(h.mini)}</span></span><span class="pf">${I('weiter', 20)}</span></button><div class="uliste">${UEB[id].map((u, i) => uZeile(h, u, i)).join('')}</div></div>`;
+  HKARTE[id] = (h) => { const n = Math.min(2, h.log[heuteK()] || 0); return zurSeite(h, ok(h, heuteK()), n ? `${n} von 2 geschafft` : UEB[id].map((u) => u.t).join(' und ')); };
   HSEITE[id] = (h) => UEB[id].map((u, i) => `<section class="karte ukarte">${uZeile(h, u, i, true)}</section>`).join('') + '<p class="s ut">Alle ein bis zwei Wochen 5 Sekunden oder 2 Wiederholungen mehr. Tut was weh, lass es weg.</p>';
 });
 HAK.ueb = (x) => { const [id, i] = x.split('/'), h = S.habits.find((q) => q.id === id), k = heuteK(), da = [0, 1].filter((j) => uAn(h, k, j) !== (j === +i)); if (da.length === 1) h.uh = { k, i: da[0] }; setz(id, k, da.length); };
