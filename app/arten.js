@@ -59,7 +59,7 @@ const LART = {
     klein: (x) => [x.rh && x.rh !== 'monat' && +x.pr ? `${euro(+x.pr)} pro ${(laRh.find((r) => r[0] === x.rh) || [])[1]}` : '', x.kf && tage(x.kf) >= 0 ? 'kündigen bis ' + laTag(x.kf).replace('am ', '') : laAbo(x) ? 'nächste Abbuchung ' + laTag(laAbo(x)) : '', x.nu === 'kaum' ? 'nutzt du kaum' : ''].filter(Boolean).join(', '), sort: (a, b) => laImMonat(b) - laImMonat(a),
     rechts: (x) => +x.pr ? `<b class="lapr">${euro(Math.round(laImMonat(x) * 100) / 100)}</b>` : '', felder: (p, x) => `${an(p, 'pr', 'Preis in Euro', 'z')}<div class="fe">Pro${chips(`swd:${p}.rh`, laRh, x.rh || 'monat')}</div>${an(p, 'd', 'Eine Abbuchung, egal welche', 'd')}${an(p, 'kf', 'Kündigen bis', 'd')}<div class="fe">Nutzt du es${chips(`swd:${p}.nu`, [['oft', 'Oft'], ['mal', 'Manchmal'], ['kaum', 'Kaum']], x.nu || '')}</div>` }
 };
-const LBLOCK = [['Für mich', ['tutgut', 'nervt', 'grow', 'zitate']], ['Mit anderen', ['freunde', 'andere', 'leihe', 'date']], ['Unterwegs', ['reise', 'packen']], ['Zuhause', ['brett', 'abo']]];
+const LBLOCK = [['Für mich', ['tutgut', 'nervt', 'grow', 'zitate']], ['Mit anderen', ['freunde', 'andere', 'leihe', 'date']], ['Unterwegs', ['reise', 'packen']], ['Spaß', ['brett', 'kostuem']]];
 const laBau = (a) => { const A = LART[a]; return { id: 'la' + a, art: a, n: A.n, ic: A.ic, col: A.col, gr: A.gr || [], f: A.f || 'Erledigt', p: [] }; };
 const laListe = (a) => S.listen.find((L) => L.art === a), laMuss = (a) => { let L = laListe(a); if (!L) { L = laBau(a); S.listen.push(L); } return L; }, laOffen = (a) => { const L = laListe(a); return L ? L.p.filter((x) => !x.done) : []; };
 const laNeu = (L, t) => ({ id: neuId('e') + kurz(t), t, done: false, n: '', li: '', ...(LART[L.art] ? LART[L.art].lies(t) : {}) }), laWeg = (L, x) => `stueck/${L.id}~${x.id}`;
@@ -106,15 +106,15 @@ Object.assign(AKT, {
   },
   lapack(a) { const { x } = stueck(a); V.pk = { t: x.t, b: ['immer', ...(x.hund ? ['hund'] : [])], tg: x.tg || '' }; AKT.auf('packneu'); }
 });
-{ const alt = AKT.auf; AKT.auf = (z) => { if (z.startsWith('laart/')) z = 'sammlung/' + laMuss(z.slice(6)).id; if (z.startsWith('sammlung/')) { V.law = ''; V.laz = ''; V.lg = ''; } alt(z); }; }
+{ const alt = AKT.auf; AKT.auf = (z) => { if (z === 'laart/abo') z = 'geld'; if (z.startsWith('laart/')) z = 'sammlung/' + laMuss(z.slice(6)).id; if (z.startsWith('sammlung/')) { V.law = ''; V.laz = ''; V.lg = ''; } alt(z); }; }
 
 // ---- Übersicht aller Listen
 const laKachel = (L, u) => { const o = L.p.filter((x) => !x.done); return `<button class="h th" data-a="auf:sammlung/${L.id}">${ic(L.ic, L.col)}<b>${esc(L.n)}</b><span class="s zwei">${u || (o.length ? esc(o[0].t) : 'Noch leer')}</span>${o.length ? `<span class="zahl">${o.length}</span>` : ''}</button>`; };
-const laAboText = () => { const s = laOffen('abo').reduce((n, x) => n + laImMonat(x), 0); return s ? euro(Math.round(s * 100) / 100) + ' im Monat' : ''; }, laDran = () => laOffen('andere').filter((x) => x.d && x.d <= heuteK()).length;
+const laAboSumme = () => laOffen('abo').reduce((n, x) => n + laImMonat(x), 0), laAboText = () => { const s = laAboSumme(); return s ? euro(Math.round(s * 100) / 100) + ' im Monat' : ''; }, laDran = () => laOffen('andere').filter((x) => x.d && x.d <= heuteK()).length;
 const laUnter = { abo: laAboText, andere: () => laDran() ? mz(laDran(), 'Einmal nachfragen', '-mal nachfragen').replace(' -mal', '-mal') : '', reise: () => { const n = laOffen('reise').filter(laJetzt).length; return n ? mz(n, 'Ein Ziel passt', 'Ziele passen') + ' jetzt' : ''; } };
 SICHT.listen = () => {
   const ex = { freunde: () => `<button class="h th" data-a="auf:freunde">${ic('herz', 'orange')}<b>Freunde</b><span class="s zwei">${esc(frText())}</span>${S.freunde.length ? `<span class="zahl">${S.freunde.length}</span>` : ''}</button>`, packen: () => `<button class="h th" data-a="auf:packen">${ic('koffer', 'gelb')}<b>Packlisten</b><span class="s zwei">${esc(pkText())}</span></button>` };
-  const eig = S.listen.filter((L) => !LART[L.art] || L.art === 'kostuem');
+  const eig = S.listen.filter((L) => !LART[L.art]);
   return bseite('listen', 'Listen', `${LBLOCK.map(([n, l]) => { const t = l.map((a) => { if (ex[a]) return ex[a](); const L = laListe(a); return L ? laKachel(L, laUnter[a] && laUnter[a]()) : ''; }).join(''); return t ? kopf(n) + `<div class="gitter">${t}</div>` : ''; }).join('')}${kopf('Sammeln')}<div class="gitter">${eig.map((L) => laKachel(L)).join('')}<button class="h plus" data-a="auf:sammneu">Neue Liste</button></div>${kopf('Gibt’s auch noch')}<section class="karte dicht">${zeile('auf:hobbys', 'ball', 'mint', 'Hobbys', S.gern.length ? S.gern.length + ' Sachen, die du gern machst' : 'Sortiert nach Zeit')}${zeile('auf:rezepte', 'besteck', 'gelb', 'Rezepte', S.rezepte.length ? mz(S.rezepte.length, 'Ein Rezept', 'Rezepte') : 'Auch von Instagram')}${zeile('auf:koeln', 'ort', 'lila', 'Köln', S.orte.length ? mz(S.orte.length, 'Ein Ort', 'Orte') : 'Restaurants und mehr')}${zeile('auf:ideen', 'birne', 'gelb', 'Ideen und Geschenke', '')}${zeile('regal:will', 'buecher', 'blau', 'Bücher', mz(S.buecher.filter(REG.will[1]).length, 'Ein Buch', 'Bücher') + ' auf der Leseliste')}</section>`);
 };
 
@@ -127,7 +127,9 @@ SICHT.listen = () => {
   tkListe().forEach(({ x, i }) => { if (!x.ref && i.k && (genau ? i.k === k : tage(i.k) === 1)) l.push({ t: i.t || 'Ticket', s: [genau ? '' : 'Morgen', i.z, i.o].filter(Boolean).join(', '), a: tkZiel(x) }); });
   frAnstehend(k, genau, l); pkAnstehend(k, genau, l); return l;
 }; }
-{ const alt = SICHT.geld; SICHT.geld = () => { const A = laListe('abo'), B = laListe('leihe'), t = `<section class="karte dicht">${A ? zeile('auf:sammlung/' + A.id, A.ic, A.col, A.n, laAboText() || 'Was läuft jeden Monat mit?') : ''}${B ? zeile('auf:sammlung/' + B.id, B.ic, B.col, B.n, laOffen('leihe').length ? mz(laOffen('leihe').length, 'Eine Sache', 'Sachen') + ' unterwegs' : 'Was liegt bei wem?') : ''}`; return A || B ? alt().replace(`<section class="karte dicht"><button class="zl" data-a="auf:ausgaben">`, () => `${t}<button class="zl" data-a="auf:ausgaben">`) : alt(); }; }
+/* Finanzen: Abos stehen direkt auf der Seite, dazu Schulden, Ausgaben und Verliehenes */
+const geldAbos = () => { const L = laListe('abo'); if (!L) return ''; const o = L.p.filter((x) => !x.done).sort(LART.abo.sort), d = L.p.filter((x) => x.done); return `${kopf(esc(L.n), o.length ? `<span class="s">${o.length}</span>` : '')}${laOben(L)}<section class="karte dicht">${o.map((x) => laZeile(L, x)).join('')}<div class="gfn">${o.length ? '' : `<div class="s" style="margin-bottom:14px">${LART.abo.leer}</div>`}${zeileNeu('lsn', 'lsneu/' + L.id, LART.abo.ph)}</div></section>${d.length ? `<details class="karte"><summary>Gekündigt</summary>${d.map((x) => laZeile(L, x)).join('')}</details>` : ''}`; };
+const geldLeihe = () => { const B = laListe('leihe'), n = laOffen('leihe').length; return B ? zeile('auf:sammlung/' + B.id, B.ic, B.col, B.n, n ? mz(n, 'Eine Sache', 'Sachen') + ' unterwegs' : 'Was liegt bei wem?') : ''; };
 { const alt = SICHT.todos; SICHT.todos = () => { const L = laListe('andere'), n = laOffen('andere').length, h = alt(), i = h.lastIndexOf('<div class="kopf"><h2>Listen'); return !L || i < 0 ? h : h.slice(0, i) + `<section class="karte dicht">${zeile('auf:sammlung/' + L.id, L.ic, L.col, L.n, laDran() ? laUnter.andere() : n ? mz(n, 'Eine Sache liegt', 'Sachen liegen') + ' bei anderen' : 'Was andere für dich erledigen')}</section>` + h.slice(i); }; }
 
 // ---- Einfügen, Eingang, Suche
