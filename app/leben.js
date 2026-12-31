@@ -108,7 +108,7 @@ ${spielKachel()}
 ${kachel('fokus', 'fokus', 'Fokuszeit', 'baum', S.fokus.an ? '<span class="wort">Läuft</span>' : fokusSumme(0) ? dauer(fokusSumme(0)) : '<span class="wort">Handy weg</span>', S.fokus.an ? esc(S.fokus.an.t || 'Dranbleiben') : fokusSumme(0) ? 'diese Woche' : 'Fünf Minuten reichen', '', 'gr')}
 ${kachel('ideen', 'ideen', 'Ideen', 'birne', id || '', id ? 'gemerkt' : 'Wünsche und Geschenke')}
 ${fotoKachel('koeln', 'koeln', 'Köln', 'ort', weltBild('stadt'), S.orte.filter((x) => x.s === 'will').length || '<span class="wort">Los</span>', S.orte.some((x) => x.s === 'will') ? 'willst du noch hin' : 'Restaurants und mehr')}
-${kachel('hobbys', 'hobby', 'Hobbys', 'ball', S.hobbyan.h ? '<span class="wort">Läuft</span>' : S.hobbys.length ? dauer(hz) : '<span class="wort">Los</span>', S.hobbyan.h ? esc((hob(S.hobbyan.h) || {}).t) : S.hobbys.length ? 'diese Woche' : 'Was machst du gern?')}
+${kachel('hobbys', 'hobby', 'Hobbys', 'ball', S.hobbyan.h ? '<span class="wort">Läuft</span>' : S.gern.length || '<span class="wort">Los</span>', S.hobbyan.h ? esc((hob(S.hobbyan.h) || {}).t) : S.gern.length ? 'Sachen, die du gern machst' : 'Was machst du gern?')}
 ${kachel('listen', 'listen', 'Listen', 'liste', S.listen.length, S.listen.slice(0, 2).map((x) => esc(x.n)).join(', ') || 'Leg dir eine an')}
 ${kachel('essen', 'essen', 'Essen', 'apfel', komma(kc), `von ${komma(kcalZiel(heuteK(), p))} kcal`)}
 ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`, 'ab Lövenich')}
