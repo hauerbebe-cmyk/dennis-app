@@ -62,7 +62,8 @@ const LART = {
 const LBLOCK = [['Für mich', ['tutgut', 'nervt', 'grow', 'zitate']], ['Mit anderen', ['freunde', 'andere', 'leihe', 'date']], ['Unterwegs', ['reise', 'packen']], ['Spaß', ['brett', 'kostuem']]];
 const laBau = (a) => { const A = LART[a]; return { id: 'la' + a, art: a, n: A.n, ic: A.ic, col: A.col, gr: A.gr || [], f: A.f || 'Erledigt', p: [] }; };
 const laListe = (a) => S.listen.find((L) => L.art === a), laMuss = (a) => { let L = laListe(a); if (!L) { L = laBau(a); S.listen.push(L); } return L; }, laOffen = (a) => { const L = laListe(a); return L ? L.p.filter((x) => !x.done) : []; };
-const laNeu = (L, t) => ({ id: neuId('e') + kurz(t), t, done: false, n: '', li: '', ...(LART[L.art] ? LART[L.art].lies(t) : {}) }), laWeg = (L, x) => `stueck/${L.id}~${x.id}`;
+/* steht hinter dem Strich der Name einer Gruppe („… – Antonio“), kommt der Eintrag gleich dorthin */
+const laNeu = (L, t) => { const x = { id: neuId('e') + kurz(t), t, done: false, n: '', li: '', ...(LART[L.art] ? LART[L.art].lies(t) : {}) }, g = L.art === 'zitate' && x.w && (L.gr || []).find((q) => fold(q) === fold(x.w)); if (g) { x.g = g; if (['generell', 'witzig'].includes(fold(g))) x.w = ''; } return x; }, laWeg = (L, x) => `stueck/${L.id}~${x.id}`;
 /* einmalig aus umzug(): legt die neuen Listen an; eine eigene mit gleichem Namen wird übernommen, ihre Einträge bleiben */
 function artenAn() {
   const w = { tutgut: ['tut mir gut', 'tut mir gut liste'], nervt: ['nervt mich', 'nervt-mich liste', 'nervt mich liste'], grow: ['growliste', 'grow'], zitate: ['zitate', 'zitate-sammlung', 'zitatesammlung'], date: ['date night', 'date night ideen', 'date ideen'], brett: ['brettspiele', 'spiele'], leihe: ['verliehen', 'verliehene dinge'], andere: ['nachhaken', 'warte auf'], reise: ['reiseziele', 'urlaubsliste', 'urlaub'], abo: ['abos', 'abo-tracker'] };
