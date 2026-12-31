@@ -50,36 +50,9 @@ function umzug() {
   S.mig = 8; merke(); verknuepfe();
 }
 
-// ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
-const TL = () => [{ id: 'ein', n: 'Eingang', ic: 'kopf', col: 'lila', p: S.l.ged }, ...S.themen];
-const WDH = [['', 'Nie'], ['tag', 'Täglich'], ['woche', 'Wöchentlich'], ['monat', 'Monatlich']];
+/* kurze, immer gleiche Kennung aus einem Text */
 const kurz = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
-function todoIds() { TL().forEach((L) => { const da = new Set(); L.p.forEach((x) => { if (!x.id || da.has(x.id)) { let i = kurz(x.t), n = 0; while (da.has(i)) i = kurz(x.t + ++n); x.id = i; } da.add(x.id); }); }); }
-const todo = (a) => { const [l, id] = a.split('~'), L = TL().find((q) => q.id === l), i = L ? L.p.findIndex((x) => x.id === id) : -1; return i < 0 ? null : { L, x: L.p[i], i }; };
 const stueck = (a) => { const [l, id] = a.split('~'), L = S.listen.find((q) => q.id === l), i = L ? L.p.findIndex((x) => x.id === id) : -1; return i < 0 ? null : { L, x: L.p[i], i }; }, punkt = (a) => todo(a) || stueck(a);
-const alle = () => TL().flatMap((L) => L.p.map((x) => ({ L, x }))), offen = () => alle().filter(({ x }) => !x.done);
-/* Priorität: p 1 hoch, 2 mittel, 3 niedrig, ohne p noch nicht entschieden */
-const PRIO = [['1', 'Hoch'], ['2', 'Mittel'], ['3', 'Niedrig']], rang = (x) => +x.p || 4, prZ = (x) => +x.p && !x.done ? `<i class="pr p${+x.p}" role="img" aria-label="Priorität ${PRIO[x.p - 1][1]}">${+x.p}</i>` : '';
-const jetzt_ = (x) => x.d && x.d <= heuteK() ? 0 : 1, nachPrio = (a, b) => jetzt_(a.x) - jetzt_(b.x) || rang(a.x) - rang(b.x) || ((a.x.d || '9') < (b.x.d || '9') ? -1 : (a.x.d || '9') > (b.x.d || '9') ? 1 : 0);
-const mitPrio = (n) => offen().filter(({ x }) => +x.p === n && jetzt_(x)).sort(nachPrio), ohnePrio = () => offen().filter(({ x }) => !+x.p).sort(nachPrio);
-const faellig = () => offen().filter(({ x }) => x.d && x.d <= heuteK()).sort(nachPrio);
-const todoHeute = () => { const k = heuteK(); return alle().filter(({ x }) => (x.done && x.k === k) || x.zu === k).length; };
-const todoVorschlag = () => { const h = (jHigh(heuteK()) || {}).t, a = [...faellig().sort((p, q) => (q.x.t === h) - (p.x.t === h)), ...mitPrio(1).filter(({ x }) => !x.d)], z = new Set(a.map((q) => q.L.id)); S.themen.forEach((L) => { if (z.has(L.id)) return; const x = L.p.filter((q) => !q.done && !q.d).sort((p, q) => rang(p) - rang(q))[0]; if (x) a.push({ L, x }); }); return a; };
-const weiter = (k, r) => { const h = heuteK(); let d = ausK(k); const tagN = d.getDate(); do { if (r === 'monat') { const m = new Date(d.getFullYear(), d.getMonth() + 1, 1); d = new Date(m.getFullYear(), m.getMonth(), Math.min(tagN, new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())); } else if (r === 'jahr') d = new Date(d.getFullYear() + 1, d.getMonth(), tagN); else d = plus(d, r === 'woche' ? 7 : 1); } while (dk(d) <= h); return dk(d); };
-function todoHaken(l, id) {
-  const f = todo(l + '~' + id); if (!f) return; const { x } = f, alt = JSON.parse(JSON.stringify(x)), zur = () => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, alt); }; buzz();
-  if (!x.done && x.r) { x.d = weiter(x.d || heuteK(), x.r); x.zu = heuteK(); (x.u || []).forEach((u) => { u.done = false; }); gespeichert(); sag('Erledigt, kommt wieder ' + wann(x.d), zur); return; }
-  x.done = !x.done; if (x.done) x.k = heuteK(); else delete x.k; gespeichert(); sag(x.done ? 'Erledigt' : 'Wieder offen', zur); if (x.done) Blick.an(1);
-}
-/* „Müll raus morgen!“ -> Text, Datum, hohe Priorität */
-function lies(t) {
-  const x = { done: false }; t = t.trim(); if (/!$/.test(t)) { x.p = '1'; t = t.replace(/\s*!+$/, ''); }
-  const TG = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'], m = t.match(/^(.+?)\s+(?:am\s+|bis\s+)?(heute|morgen|übermorgen|sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag|\d{1,2}\.\d{1,2}\.)$/i);
-  if (m) { const w = m[2].toLowerCase(), n = new Date(); let d = null; if (w === 'heute') d = n; else if (w === 'morgen') d = plus(n, 1); else if (w === 'übermorgen') d = plus(n, 2); else if (TG.includes(w)) d = plus(n, ((TG.indexOf(w) - n.getDay() + 6) % 7) + 1); else { const [a, b] = w.split('.').map(Number); d = new Date(n.getFullYear(), b - 1, a); if (d.getMonth() !== b - 1) d = null; else if (dk(d) < heuteK()) d = new Date(n.getFullYear() + 1, b - 1, a); } if (d) { x.d = dk(d); t = m[1].replace(/[\s,]+$/, ''); } }
-  return { id: neuId('a'), t, ...x };
-}
-const todoZeile = ({ L, x }, mit) => { const u = (x.u || []).length ? `${x.u.filter((q) => q.done).length} von ${x.u.length}` : '', s = [x.d && !x.done ? wann(x.d) : '', mit ? L.n : '', u, x.r ? (WDH.find((w) => w[0] === x.r) || [])[1] : ''].filter(Boolean).join(', '); return `<div class="zl"><button class="zt tipp-an ${x.done ? 'durch' : ''}" data-a="auf:todo/${L.id}~${x.id}"><b>${prZ(x)}${esc(x.t)}</b>${s ? `<span class="s ${x.d && x.d < heuteK() && !x.done ? 'rot' : ''}">${esc(s)}</span>` : ''}</button>${kreis(`todo:${L.id}~${x.id}`, x.done, x.t)}</div>`; };
-const TIPP = 'Zum Beispiel: Müll raus morgen!';
 
 /* Termine aus den Bereichen für „Heute“ (nah dran) und „Woche“ (genau an dem Tag) */
 function anstehend(k, genau) {
@@ -121,29 +94,6 @@ ${farbKachel()}
 ${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
 ${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['sichern', 'Sicherung', 'laptop'], ['rein', 'Einfügen', 'plus'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
-  todos() {
-    const f = faellig(), da = new Set(f.map((q) => q.x)), e = S.l.ged.filter((x) => !x.done && !+x.p && !da.has(x)), op = ohnePrio().length;
-    return bseite('todos', 'ToDos', `<form class="neu gross" data-f="gedanke"><input id="ged" placeholder="Neues ToDo" aria-label="Neues ToDo" autocomplete="off"><button class="rund" aria-label="Hinzufügen">${I('plus')}</button></form>
-${f.length ? kopf('Heute dran') + `<section class="karte dicht">${f.map((x) => todoZeile(x, true)).join('')}</section>` : ''}${op ? `<button class="breit prk" data-a="prio">${op === 1 ? 'Ein ToDo' : op + ' ToDos'} priorisieren</button>` : ''}${PRIO.map(([n, t]) => { const w = mitPrio(+n); return w.length ? kopf(t) + `<section class="karte dicht">${w.map((x) => todoZeile(x, true)).join('')}</section>` : ''; }).join('')}
-${e.length ? kopf('Eingang', '<span class="s">Noch ohne Priorität</span>') + `<section class="karte dicht">${e.map((x) => todoZeile({ L: TL()[0], x })).join('')}</section>` : ''}
-${kopf('Listen', offen().length ? '<button class="link" data-a="auf:todoalle">Alles auf einmal</button>' : '')}<div class="gitter">${S.themen.map((t) => { const o = t.p.filter((x) => !x.done); return `<button class="h th" data-a="auf:todoliste/${t.id}">${ic(t.ic, t.col)}<b>${esc(t.n)}</b><span class="s zwei">${o.length ? esc(o[0].t) : 'Nichts offen'}</span>${o.length ? `<span class="zahl">${o.length}</span>` : ''}</button>`; }).join('')}<button class="h plus" data-a="auf:listeneu">Neue Liste</button></div>`, 'Datum einfach dazuschreiben: „Müll raus morgen“. Ein ! am Ende heißt hohe Priorität.');
-  },
-  todoprio() {
-    const l = ohnePrio().filter(({ x }) => !V.prs.includes(x.id)), n = V.prn, q = l[0]; if (!q) return bseite('todos', 'Priorisieren', `<section class="karte jetzt"><h2>${n ? 'Fertig sortiert' : 'Für jetzt reicht’s'}</h2><div class="s">${n ? `${n === 1 ? 'Ein ToDo hat' : n + ' ToDos haben'} jetzt eine Priorität.` : 'Der Rest wartet einfach.'}</div><div class="kn"><button class="ja" data-a="zurueck">Zu den ToDos</button></div></section>`); const { L, x } = q, a = L.id + '~' + x.id;
-    return bseite('todos', 'Priorisieren', `<section class="karte jetzt lf prf"><div class="k">${l.length === 1 ? 'Das letzte' : 'Noch ' + l.length}</div><h2>${esc(x.t)}</h2><div class="s">${esc([L.n, x.d ? wann(x.d) : ''].filter(Boolean).join(', '))}</div>${PRIO.map(([k, t], i) => `<button class="breit" data-a="prset:${k}:${a}"><i class="pr p${k}">${k}</i><span><b>${t}</b><span class="s">${['Muss bald sein oder bringt mich echt weiter', 'Will ich machen, eilt aber nicht', 'Nett, wenn mal Luft ist'][i]}</span></span></button>`).join('')}<div class="prw"><button class="link" data-a="prspaeter:${x.id}">Überspringen</button><button class="link" data-a="prweg:${a}">Brauch ich nicht mehr</button></div></section>`);
-  },
-  todoalle() { return bseite('todos', 'Alles', TL().map((L) => { const o = L.p.filter((x) => !x.done); return o.length ? kopf(esc(L.n)) + `<section class="karte dicht">${o.map((x) => ({ L, x })).sort(nachPrio).map((x) => todoZeile(x)).join('')}</section>` : ''; }).join('') || '<section class="karte s">Nichts offen. Genieß es.</section>'); },
-  todoliste(id) {
-    const t = S.themen.find((x) => x.id === id); if (!t) return seite('Liste', ''); const o = t.p.filter((x) => !x.done), f = t.p.filter((x) => x.done);
-    return bseite('todos', t.n, `${zeileNeu('sn', 'todoneu/' + id, TIPP)}<section class="karte dicht">${o.map((x) => ({ L: t, x })).sort(nachPrio).map((x) => todoZeile(x)).join('') || '<div class="zl s">Nichts offen.</div>'}</section><label class="fe" for="tn">Notizen<textarea id="tn" data-o="themen.${id}.notiz" placeholder="Alles, was du dir dazu merken willst">${esc(t.notiz)}</textarea></label>${f.length ? kopf('Geschafft', `<button class="link" data-a="aufraeumen:${id}">Aufräumen</button>`) + `<section class="karte dicht">${f.slice(-10).reverse().map((x) => todoZeile({ L: t, x })).join('')}</section>` : ''}<details class="karte"><summary>Liste bearbeiten</summary>${feld('thn', 'Name', t.n)}${farbwahl(t.col, t.ic)}<button class="breit" data-a="listeok:${id}">Übernehmen</button><button class="weg" data-a="listeweg:${id}">${V.sicher === id ? 'Wirklich löschen, mit allen ToDos?' : 'Liste löschen'}</button></details>`);
-  },
-  listeneu() { return bseite('todos', 'Neue Liste', `<section class="karte form">${feld('thn', 'Wie heißt sie?', '', 'placeholder="Zum Beispiel Garten"')}${farbwahl()}<button class="ja" data-a="listeok:">Anlegen</button></section>`); },
-  todo(a) {
-    const f = todo(a); if (!f) return seite('ToDo', '<section class="karte s">Das gibt es nicht mehr.</section>'); const { L, x } = f, p = 'todo.' + a, sa = dk(plus(new Date(), (6 - new Date().getDay() + 7) % 7)), h = heuteK(), mo = dk(plus(new Date(), 1));
-    return bseite('todos', 'ToDo', `<section class="karte form"><label class="fe" for="ot">Was<textarea id="ot" class="kl" data-o="${p}.t">${esc(x.t)}</textarea></label><div class="fe">Priorität${chips(`swd:${p}.p`, [['', 'Keine'], ...PRIO], String(x.p || ''))}</div><div class="fe">Wann${chips(`swd:${p}.d`, [['', 'Egal'], [h, 'Heute'], [mo, 'Morgen'], ...(sa !== h && sa !== mo ? [[sa, 'Samstag']] : [])], x.d || '')}<input type="date" id="od" class="dat" data-o="${p}.d" data-typ="d" value="${esc(x.d || '')}" aria-label="Datum"></div><div class="fe">Liste${chips('todozu:' + a, TL().map((l) => [l.id, l.n]), L.id)}</div><div class="fe">Wiederholen${chips(`swd:${p}.r`, WDH, x.r || '')}</div></section>
-${kopf('Kleine Schritte')}${(x.u || []).length ? `<section class="karte dicht">${x.u.map((u, i) => `<div class="zl"><span class="zt ${u.done ? 'durch' : ''}"><b>${esc(u.t)}</b></span><button class="link klein" data-a="uweg:${a}~${i}">Weg</button>${kreis(`unter:${a}~${i}`, u.done, u.t)}</div>`).join('')}</section>` : ''}${zeileNeu('un', 'unterneu/' + a, 'Erster kleiner Schritt')}${x.done || S.fokus.an ? '' : `<button class="breit" data-a="fokusstart:5:todo:${a}">Nur 5 Minuten anfangen</button>`}${notiz(p, 'n', 'Notiz', 'Link, Maße, was auch immer')}<button class="breit" data-a="todofertig:${a}">${x.done ? 'Wieder öffnen' : 'Erledigt'}</button>${wegKnopf('todoweg', a, 'ToDo löschen')}`);
-  },
-
   // ---- Ideen
   ideen() {
     const a = V.idee || 'kauf', l = S.ideen.filter((x) => x.art === a), o = l.filter((x) => !x.done), f = l.filter((x) => x.done), z = (x) => `<div class="zl"><button class="zt tipp-an ${x.done ? 'durch' : ''}" data-a="auf:idee/${x.id}"><b>${esc(x.t)}</b><span class="s">${esc([x.pr ? euro(x.pr) : '', x.an, x.n ? x.n.split('\n')[0] : ''].filter(Boolean).join(', '))}</span></button>${kreis('um:ideen.' + x.id + '.done', x.done, x.t)}</div>`;
@@ -158,24 +108,15 @@ const IART = [['kauf', 'Kaufen'], ['geschenk', 'Geschenke'], ['idee', 'Ideen']],
 const fotoTeil = (p, x) => `<section class="karte">${x.foto && fotoUrl(x.foto) ? `<img class="foto" style="margin:0 0 14px" src="${fotoUrl(x.foto)}" alt="Foto">` : ''}<label class="breit fl">${x.foto ? 'Anderes Foto' : 'Foto dazu'}${lade(p)}</label></section>`;
 
 Object.assign(AKT, {
-  prio() { V.prs = []; V.prn = 0; AKT.auf('todoprio'); }, prspaeter(id) { V.prs.push(id); zeig(); },
-  prset(z) { const i = z.indexOf(':'), f = todo(z.slice(i + 1)); if (!f) return; f.x.p = z.slice(0, i); V.prn++; buzz(); gespeichert(); sag(PRIO[f.x.p - 1][1] + ': ' + f.x.t, () => { delete f.x.p; V.prn--; }); },
-  prweg(a) { const f = todo(a); if (!f) return; f.L.p.splice(f.i, 1); buzz(); gespeichert(); sag('Gelöscht', () => f.L.p.splice(f.i, 0, f.x)); },
   um(z) { const [l, id, f] = z.split('.'), x = ob(l, id); x[f] = !x[f]; buzz(); gespeichert(); },
   sw(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), x = ob(l, id), w = z.slice(i + 1), n = f === 'st' || f === 'km' ? +w : w; x[f] = f === 'st' && x[f] === n ? 0 : n; if ($('o' + f)) $('o' + f).value = String(x[f]).replace('.', ','); buzz(); gespeichert(); },
   swd(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), v = z.slice(i + 1), x = ob(l, id); if (v) x[f] = v; else delete x[f]; const e = $('od'); if (e && f === 'd') e.value = v; gespeichert(); },
   ideeart(a) { V.idee = a; neu(); }, gfweg(id) { const i = S.gfuer.findIndex((x) => x.id === id), a = S.gfuer.splice(i, 1)[0]; buzz(); gespeichert(); sag(a.t + ' ist raus', () => S.gfuer.splice(i, 0, a)); }, ideeweg(id) { weg('ideen', id); },
-  todozu(z) { const i = z.indexOf(':'), f = todo(z.slice(0, i)), n = TL().find((q) => q.id === z.slice(i + 1)); if (!f || f.L.id === n.id) return; f.L.p.splice(f.i, 1); n.p.push(f.x); V.weg[V.weg.length - 1] = `todo/${n.id}~${f.x.id}`; gespeichert(); sag('Liegt jetzt bei ' + n.n); },
-  todofertig(a) { const [l, id] = a.split('~'); todoHaken(l, id); AKT.zurueck(); }, todoweg(a) { if (!sicher(a)) return; const f = todo(a); f.L.p.splice(f.i, 1); merke(); AKT.zurueck(); sag('Gelöscht', () => f.L.p.splice(f.i, 0, f.x)); },
   uweg(z) { const [l, id, i] = z.split('~'), { x } = punkt(l + '~' + id), u = x.u.splice(i, 1)[0]; gespeichert(); sag('Gelöscht', () => x.u.splice(i, 0, u)); },
-  aufraeumen(id) { const t = S.themen.find((x) => x.id === id), alt = t.p; t.p = t.p.filter((x) => !x.done); gespeichert(); sag('Aufgeräumt', () => { t.p = alt; }); },
-  listeok(id) { const n = wert('thn'); if (!n) { $('thn').focus(); return; } const f = V.form; if (id) { Object.assign(S.themen.find((t) => t.id === id), { n, col: f.col, ic: f.ic }); V.form = null; V.offen = false; gespeichert(); sag('Übernommen'); } else { const t = { id: neuId('t'), n, ic: f.ic, col: f.col, notiz: '', p: [] }; S.themen.push(t); merke(); V.weg.pop(); AKT.auf('todoliste/' + t.id); } },
-  listeweg(id) { if (!sicher(id)) return; S.themen = S.themen.filter((t) => t.id !== id); merke(); AKT.zurueck(); }
 });
-Object.assign(HAK, { um: AKT.um, todo(a) { const [l, id] = a.split('~'); todoHaken(l, id); }, unter(z) { const [l, id, i] = z.split('~'), u = punkt(l + '~' + id).x.u[i]; u.done = !u.done; buzz(); gespeichert(); } });
+Object.assign(HAK, { um: AKT.um, unter(z) { const [l, id, i] = z.split('~'), u = punkt(l + '~' + id).x.u[i]; u.done = !u.done; buzz(); gespeichert(); } });
 Object.assign(FORM, {
-  gedanke() { const t = wert('ged'); if (!t) return; if (/^https?:\/\/\S+$/.test(t)) { $('ged').value = ''; merkNeu({ li: t }); return; } const x = lies(t); S.l.ged.unshift(x); $('ged').value = ''; gespeichert(); sag(x.d ? 'Notiert für ' + wann(x.d) : 'Liegt im Eingang bei ToDos', () => { S.l.ged.splice(S.l.ged.indexOf(x), 1); }); },
-  todoneu(id) { const t = wert('sn'); if (!t) return; S.themen.find((x) => x.id === id).p.push(lies(t)); $('sn').value = ''; gespeichert(); $('sn').focus(); },
+  gedanke() { const t = wert('ged'); if (!t) return; if (/^https?:\/\/\S+$/.test(t)) { $('ged').value = ''; merkNeu({ li: t }); return; } $('ged').value = ''; todoRein(t); },
   unterneu(a) { const t = wert('un'); if (!t) return; const { x } = punkt(a); (x.u = x.u || []).push({ t, done: false }); $('un').value = ''; gespeichert(); $('un').focus(); },
   ideefach(i) { const f = 'if' + i, w = V.idf[+i], t = wert(f); if (!t) return; const e = t.match(wEuro), x = { ...IDEE(V.idee || 'kauf', wGross((e ? t.replace(e[0], '') : t).replace(/[,\s]+$/, '').trim() || t)), w, pr: e ? zahlAus(e[1]) : '' }; $(f).value = ''; schonDa('ideen', x); sag('Gemerkt', wraus(S.ideen, x)); $(f).focus({ preventScroll: true }); },
   gfperson() { const l = wert('gfp').split(/\s*[,;]\s*/).map((t) => wGross(t.trim())).filter((t) => t && !S.gfuer.some((p) => fold(p.t) === fold(t))), n = l.map((t) => ({ id: neuId('g') + kurz(t), t })); $('gfp').value = ''; if (!n.length) return; S.gfuer.push(...n); buzz(); gespeichert(); sag(mz(n.length, 'Ist dabei', 'sind dabei'), () => n.forEach((x) => wraus(S.gfuer, x)())); },

@@ -22,7 +22,7 @@ function wohin(t) {
     if (w === 'konzert') { const q = lies(r); return mk('Konzert, vielleicht', q.t + (q.d ? ', ' + datum(q.d) : ''), () => { const x = { id: neuId('k'), t: q.t, k: q.d || '', o: '', s: 'maybe', pr: '', ti: false, st: 0, n: '' }; S.konzerte.unshift(x); return wraus(S.konzerte, x); }, 'musik'); }
     const L = S.listen.find((x) => { const n = fold(x.n); return n === w || (w.length > 3 && (n.startsWith(w) || w.startsWith(n))); }); if (L) return LS(L); const T = S.themen.find((x) => fold(x.n) === w); if (T) { const x = lies(m[2]); return mk('ToDo bei ' + T.n, x.t + (x.d ? ', ' + wann(x.d) : ''), () => { T.p.push(x); return wraus(T.p, x); }, 'todos'); }
   }
-  const x = lies(t); return mk('ToDo', wGross(x.t) + (x.d ? ', ' + wann(x.d) : '') + (x.p ? ', wichtig' : ''), () => { S.l.ged.unshift(x); return wraus(S.l.ged, x); }, 'todos');
+  const { L, x } = todoAus(t); return mk(L.id === 'ein' ? 'ToDo' : 'ToDo bei ' + L.n, [wGross(x.t), tWann(x), x.r ? rWort(x.r).toLowerCase() : '', x.p === '1' ? 'wichtig' : ''].filter(Boolean).join(', '), () => { L.p.unshift(x); return wraus(L.p, x); }, 'todos');
 }
 const wFeld = () => `<form class="neu gross" data-f="gedanke/alles"><input id="ged" placeholder="Neuer Eintrag, ich sortier ihn ein" aria-label="Schnell was ablegen" autocomplete="off"><button class="rund" aria-label="Ablegen">${I('plus')}</button></form><div id="gedz" class="s" role="status" hidden></div>`;
 /* direkt unterm Feld: wo es landen wird */
