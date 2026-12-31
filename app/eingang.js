@@ -9,9 +9,11 @@ const eAlle = () => { const m = new Map(), n = (p) => eListe(p).forEach((x) => m
 const eFind = (k) => { const [p, id] = eTeil(k); return p === 'farben' ? S.farben : p === 'betze' ? S.betze[id] : eListe(p).find((x) => eKey(x) === id); }, eName = (k, x) => typeof x === 'string' ? x : x.t || x.n || x.a || (k.startsWith('betze|') ? x.g : '') || 'Eintrag';
 const eText = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200), eLink = (v) => /^https?:\/\//i.test(v || '') ? eText(v, 900) : '', eNum = (v, max) => v === '' || v == null || !isFinite(+v) ? '' : Math.max(0, Math.min(max, +v));
 async function eFoto(x, url) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(url || '')) return; const id = Date.now() * 100 + Math.floor(Math.random() * 100); fotos[id] = url; if (sp) await sp.fotoNeu(id, url); x.foto = id; }
+/* gleicher Link oder gleicher Name; zwei Filialen mit eigenem Maps-Link bleiben zwei */
+const eGleich = (y, li, t) => (li && y.li === li) || (fold(y.t).trim() === fold(t).trim() && !([li, y.li].every((u) => /google\.[a-z.]+\/maps\/place/.test(u || ''))));
 /* gibt es den Eintrag schon, werden nur die mitgeschickten Angaben geändert; der alte Stand bleibt für „Rückgängig“ */
 async function eLege(l, neu_, werte, foto, alt) {
-  const da = S[l].find((y) => (werte.li && y.li === werte.li) || fold(y.t).trim() === fold(neu_.t).trim()); if (!da) { Object.assign(neu_, werte); await eFoto(neu_, foto); S[l].unshift(neu_); return; }
+  const da = S[l].find((y) => eGleich(y, werte.li, neu_.t)); if (!da) { Object.assign(neu_, werte); await eFoto(neu_, foto); S[l].unshift(neu_); return; }
   alt.push([l + '|' + da.id, JSON.parse(JSON.stringify(da))]); Object.assign(da, werte); await eFoto(da, foto);
 }
 const nurDa = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)));
@@ -37,7 +39,7 @@ const EPAKET = {
   text(x) { reinTu(reinLies(eText(x.t, 60000)).filter((a) => !a.frei)); }
 };
 async function eTu(p, am) {
-  const vor = eAlle(), alt = []; for (const x of Array.isArray(p.e) ? p.e : []) { try { if (EPAKET[x.art]) await EPAKET[x.art](x, alt); } catch (e) { console.warn('Eingang', x.art, e); } } todoIds();
+  const vor = eAlle(), alt = []; for (const x of Array.isArray(p.e) ? p.e : []) { try { /* nurneu: was schon da ist, bleibt unberührt */ if (x.nurneu && S[{ ort: 'orte', rezept: 'rezepte' }[x.art]]?.some((y) => eGleich(y, x.li, eText(x.t, 120)))) continue; if (EPAKET[x.art]) await EPAKET[x.art](x, alt); } catch (e) { console.warn('Eingang', x.art, e); } } todoIds();
   const neu_ = [...eAlle().keys()].filter((k) => !vor.has(k)); S.eing.unshift({ id: eText(p.id, 80), k: dk(new Date(am || Date.now())), neu: neu_, alt, ok: false }); S.eing.length = Math.min(S.eing.length, 30); return neu_.length + alt.length;
 }
 let eLauf = false;
