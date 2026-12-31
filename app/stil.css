@@ -177,4 +177,4 @@ button.wt{text-align:left;width:100%;font:inherit;color:inherit}button.wt:active
 .tkal button{position:relative}.tkal [aria-pressed=true]{background:var(--knopf);color:var(--kt)}.tkal button i{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:2px}.tkal u{width:5px;height:5px;border-radius:50%;background:#E8872E}.tkal u.e{background:#5B9BD5}.twt button{padding:0 12px!important}.fe input[type=time]{min-height:54px}
 .tsl .zw{align-items:center}
 details.karte>summary{padding:9px 0;margin:-9px 0}
-.epk{border-top:1px solid var(--l);padding:16px 0}.epk:first-child{border:0}.epk>summary{min-height:30px}
+.epk{border-top:1px solid var(--l);padding:16px 0}.epk:first-child{border:0}.epk>summary{min-height:46px}

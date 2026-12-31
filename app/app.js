@@ -160,11 +160,11 @@ const AKT = {
   habitok(id) { const f = V.form, n = wert('hn'); if (!n) { $('hn').focus(); sag('Gib ihm noch einen Namen'); return; } const d = { name: n, mini: wert('hm'), part: f.part, ziel: f.ziel, soll: f.soll, woche: f.woche || undefined, einheit: f.soll > 1 ? wert('he') || 'Mal' : '', col: f.col, ic: f.ic }; if (id) { Object.assign(S.habits.find((h) => h.id === id), d); V.form = null; V.offen = false; sag('Übernommen'); gespeichert(); } else { S.habits.push({ id: neuId('h'), ...d, log: {} }); merke(); AKT.zurueck(); sag(n + ' ist dabei'); } },
   pause(id) { const h = S.habits.find((x) => x.id === id); h.aus = !h.aus; if (!h.aus) delete h.aus; sag(h.aus ? h.name + ' macht Pause' : h.name + ' ist wieder dabei'); V.weg.pop(); V.form = null; merke(); neu(); },
   habitweg(id) { if (!sicher(id)) return; S.habits = S.habits.filter((h) => h.id !== id); merke(); AKT.zurueck(); },
-  jmon(n) { V.jm = Math.min(0, V.jm + +n); zeig(); }, jtag(k) { V.tagE = V.tagE === k ? null : k || null; zeig(); }, jmehr() { V.mehrE += 15; zeig(); },
+  jmon(n) { V.jm = Math.min(0, V.jm + +n); zeig(); }, jmehr() { V.mehrE += 15; zeig(); },
   jweg(id) { if (!sicher('j' + id)) return; const e = S.entries.find((x) => x.id === +id); if (e.foto && sp) sp.fotoWeg(e.id); S.entries = S.entries.filter((x) => x !== e); S.tage = tageAus(S.entries); V.js = null; gespeichert(); },
 
   rhoch(x) { const [i, j] = x.split('/').map(Number), s = S.routines[i].steps; s.splice(j - 1, 0, s.splice(j, 1)[0]); gespeichert(); }, rweg(x) { const [i, j] = x.split('/').map(Number), a = S.routines[i].steps.splice(j, 1)[0]; gespeichert(); sag('Schritt gelöscht', () => S.routines[i].steps.splice(j, 0, a)); }, routineweg(i) { if (!sicher('r' + i)) return; S.routines.splice(i, 1); V.lauf = null; merke(); AKT.zurueck(); },
-  itemweg(x) { const [k, i] = x.split('/'), l = holL(k), a = l.splice(i, 1)[0]; gespeichert(); sag('Gelöscht', () => l.splice(i, 0, a)); }, geldweg(i) { const a = S.expenses.splice(i, 1)[0]; gespeichert(); sag('Gelöscht', () => S.expenses.splice(i, 0, a)); },
+  itemweg(x) { const [k, i] = x.split('/'), l = holL(k), a = l.splice(i, 1)[0]; gespeichert(); sag('Gelöscht', () => l.splice(i, 0, a)); }, 
   licht(i) { geraet('licht', +i); licht(); zeig(); }, nochmal() { gleich(); },
   async raus() { if (!sicher('raus')) return; await sp.schicke(() => S); if (sp.offen(S) && !window.confirm('Ein Teil ist noch nicht in der Datenbank und ginge verloren. Trotzdem abmelden?')) return; sp = null; clearTimeout(mt); clearTimeout(st); await Geraet.leer(); await sb.auth.signOut().catch(() => {}); location.reload(); }
 };
