@@ -9,7 +9,6 @@ const rzMal = (t, f) => f === 1 ? t : t.replace(RZMENGE, (_, v, a, s, b) => v + 
 const rzPor = (x) => { const m = String(x.por || '').match(/(\d+)(?:\s*[-–]\s*\d+)?\s*([A-Za-zÄÖÜäöüß]*)/); if (!m || !+m[1]) return null; const w = m[2]; return { n: +m[1], w: !w || /^(servings?|portion(en)?|port)$/i.test(w) ? 'Portionen' : w }; };
 const rzFuer = (x) => { const p = rzPor(x); return p ? (V.rp && V.rp.id === x.id ? V.rp.n : p.n) : 1; }, rzFaktor = (x) => { const p = rzPor(x); return p ? rzFuer(x) / p.n : 1; };
 const rzSchritte = (t) => String(t || '').split('\n').map((z) => z.replace(/^\s*(?:Schritt\s*)?\d{1,2}[.):]\s+/i, '').trim()).filter(Boolean), rzTitel = (z) => /^.{2,40}:$/.test(z);
-const rzOffen = (x) => x.zut.filter((z) => !z.kopf);
 const rzMeta = (x) => [x.zeit ? `${x.zeit} Min.` : '', x.kc ? `${komma(x.kc)} kcal pro Portion` : ''].filter(Boolean).join(', ');
 const rzGruppen = () => { const da = new Set(S.rezepte.map((x) => x.gr).filter(Boolean)); if (S.rezepte.some((x) => x.zeit && x.zeit <= 30)) da.add('Schnell'); return [...RGR.filter((g) => da.has(g)), ...[...da].filter((g) => !RGR.includes(g))]; }, rzInGr = (x, g) => !g || x.gr === g || (g === 'Schnell' && x.zeit > 0 && x.zeit <= 30);
 

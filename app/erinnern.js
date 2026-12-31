@@ -10,7 +10,7 @@ const Erinner = {
   async pruefe() {
     if (!sb) { this.stand = 'aus'; return; } if (!this.geht()) { this.stand = 'nichthier'; return; }
     try {
-      this.reg = await navigator.serviceWorker.register('sw.js'); const { data, error } = await sb.rpc('erinner_schluessel'); if (error) throw error; this.pub = data; let a = await this.reg.pushManager.getSubscription();
+      this.reg = await navigator.serviceWorker.register('sw.js'); const { data, error } = await sb.rpc('erinner_schluessel'); if (error) throw error; this.pub = data; sb.rpc('app_stand').then((r) => { this.sieben = !r.error; }, () => {}); let a = await this.reg.pushManager.getSubscription();
       if (Notification.permission === 'denied') { this.stand = 'gesperrt'; return; } if (a && !this.gleich(a)) { await a.unsubscribe(); a = null; }
       if (a && Notification.permission === 'granted' && geraet('erinnern') !== 0) { await this.melde(a); this.stand = 'an'; } else this.stand = 'aus';
     } catch (e) { console.warn('Erinnerungen', e); const c = String(e && e.code || ''); this.stand = ['PGRST202', '42883', '42P01'].includes(c) || /schema cache/.test(e && e.message || '') ? 'fehlt' : 'offline'; }
