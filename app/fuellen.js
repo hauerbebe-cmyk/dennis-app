@@ -51,7 +51,7 @@ const REIN = [
   [['todos', 'todo', 'aufgaben'], 'ToDos', (z) => { const x = lies(z); return { l: S.l.ged, x, da: (y) => rGleich(y.t, x.t) && !y.done }; }],
   [['wettbewerbe', 'laufe', 'rennen'], 'Wettbewerbe', (z) => { const p = rTeile(z), k = p.slice(1).map(datumLies).find(Boolean) || '', km = (p.slice(1).map((q) => q.match(/^(\d+(?:[.,]\d+)?)\s*km$/i)).find(Boolean) || [])[1]; return { l: S.rennen, x: { id: neuId('r') + kurz(z), t: p[0], k, km: km ? zahlAus(km) : '', o: '', z: '', an: false, e: '', n: '' }, da: (y) => rGleich(y.t, p[0]) }; }],
   [['stadion', 'stadionbesuche', 'betze'], 'Stadionbesuche', (z) => { const p = rTeile(z), k = p.slice(1).map(datumLies).find(Boolean); if (!k) return null; const h = !/^bei\s/i.test(p[0]); return { o: S.betze, k, x: { g: p[0].replace(/^(bei|gegen)\s+/i, ''), heim: h, da: true } }; }],
-  [['belohnungen', 'lichter'], 'Belohnungen', (z) => { const m = z.match(/^(.+?)[,\s]+(\d{1,4})$/), t = m ? m[1] : z; return { l: S.lohn.w, x: { id: neuId('w') + kurz(z), t, p: m ? Math.max(1, +m[2]) : 100 }, da: (y) => rGleich(y.t, t) }; }]
+  [['merkliste', 'gemerkt', 'backlog', 'spater'], 'Merkliste', (z) => { const li = linkIn(z), t = z.replace(li, '').replace(/[,\s]+$/, '').trim(); return { l: S.merk, x: MERK({ t, li }), da: (y) => li ? y.li === li : rGleich(y.t, t) }; }]
 ];
 /* liest den Text, legt noch nichts ab: [{ n: Überschrift, e: [{ z, w }] }] */
 function reinLies(text) {
