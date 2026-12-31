@@ -6,7 +6,7 @@ const wochenQuote = (m) => { let s = 0, z = 0; const so = dk(plus(ausK(m), 6)); 
 const GUT = .5, stadtDa = () => STADT.slice(0, S.stadt.w.length), stadtNaechst = () => STADT[S.stadt.w.length];
 /* schaut nach neuen guten Wochen, höchstens die letzten zwölf */
 function stadtPruef() {
-  if (sp && !S.lohn.ab) { stadtZeig(); return; } // Stand aus der Datenbank fehlt noch
+  if (sp && !S.mig) { stadtZeig(); return; } // Stand aus der Datenbank fehlt noch
   const da = new Set(S.stadt.w), neu_ = []; for (let i = 12; i >= 0; i--) { const m = wochenStart(i); if (!da.has(m) && wochenQuote(m) >= GUT) neu_.push(m); }
   if (!neu_.length) { stadtZeig(); return; } const vor = S.stadt.w.length; S.stadt.w = [...S.stadt.w, ...neu_].sort(); if (vor < STADT.length) S.stadt.neu = stadtDa().slice(vor).map((x) => x[0]); merke(); stadtZeig();
 }

@@ -1,0 +1,31 @@
+/* Geschmacksthesaurus: stöbern, von Zutat zu Zutat springen und eigene Kombis prüfen. Daten in aromen.js, alles läuft ohne Netz. */
+'use strict';
+const aN = Object.keys(AROMA).sort((a, b) => a.localeCompare(b, 'de')), aFam = (n) => AFAM[AROMA[n][0]], aFarbe = (n) => aFam(n)[1];
+/* alle Nachbarn mit Begründung: { Partner: [Text, neu?] } */
+const aNah = (() => { const m = {}; aN.forEach((n) => { m[n] = new Map(); }); aN.forEach((n) => AROMA[n][3].forEach(([p, t]) => m[n].set(p, [t, false]))); aN.forEach((n) => AROMA[n][3].forEach(([p, t]) => { if (!m[p].has(n)) m[p].set(n, [t, false]); })); AEXP.forEach(([a, b, t]) => { if (!m[a].has(b)) m[a].set(b, [t, true]); if (!m[b].has(a)) m[b].set(a, [t, true]); }); return m; })();
+const aZeile = (n, t) => `<button class="zl gsz" data-a="auf:aroma/${esc(n)}"><i style="background:${aFarbe(n)}"></i><span class="zt"><b>${esc(n)}</b><span class="s">${esc(t)}</span></span><span class="pf">${I('weiter', 20)}</span></button>`;
+const aRezepte = (n) => { const w = ' ' + fold(n).trim(); return S.rezepte.filter((x) => (' ' + fold([x.t, ...x.zut.map((z) => z.t)].join(' ')).replace(/[^a-z0-9]+/g, ' ')).includes(w)); };
+const aTrio = () => { for (let i = 0; i < 300; i++) { const z = (l) => l[Math.random() * l.length | 0], a = z(aN), b = z([...aNah[a].keys()]), c = z([...aNah[b].keys()].filter((x) => x !== a && aNah[a].has(x))); if (c) return [a, b, c]; } return []; };
+Object.assign(SICHT, {
+  geschmack() {
+    const q = fold(V.gsq || '').trim(), f = AFAM[V.gsf] ? V.gsf : '', l = aN.filter((n) => (!f || AROMA[n][0] === f) && (!q || fold(n).includes(q)));
+    return bseite('kochen', 'Geschmacks\u00adthesaurus', `<input id="gsq" class="such" type="search" placeholder="Zutat suchen, z. B. Rote Bete" aria-label="Zutat suchen" autocomplete="off" value="${esc(V.gsq || '')}"><section class="karte dicht">${zeile('auf:kombi', 'puzzle', 'orange', 'Kombi-Werkstatt', 'Passt das zusammen? Für eigene Gerichte')}</section>${q ? '' : `<div class="gsf">${chips('gsfam', [['', 'Alle'], ...Object.entries(AFAM).map(([k, x]) => [k, x[0]])], f)}</div>`}${Object.keys(AFAM).map((k) => { const z = l.filter((n) => AROMA[n][0] === k); return z.length ? `<h2 class="fr gsh"><i style="background:${AFAM[k][1]}"></i>${esc(AFAM[k][0])}</h2>${chips('auf', z.map((n) => ['aroma/' + n, n]))}` : ''; }).join('') || '<section class="karte s">Die Zutat kenne ich noch nicht.</section>'}`, `${aN.length} pflanzliche Zutaten und was zu ihnen passt.`);
+  },
+  aroma(n) {
+    const d = AROMA[n]; if (!d) return bseite('kochen', 'Zutat', ''); const eigen = d[3].map((x) => x[0]), rest = [...aNah[n]].filter(([p, x]) => !x[1] && !eigen.includes(p)), exp = [...aNah[n]].filter(([, x]) => x[1]), rz = aRezepte(n);
+    return bseite('kochen', n, `<section class="karte" style="border-top:5px solid ${aFarbe(n)}"><p style="margin:0">${esc(d[2])}</p></section><button class="ja" data-a="kombimit:${esc(n)}">Damit kombinieren</button>${kopf('Passt gut')}<section class="karte dicht">${[...d[3].map(([p, t]) => aZeile(p, t)), ...rest.map(([p, x]) => aZeile(p, x[0]))].join('')}</section>${exp.length ? kopf('Zum Ausprobieren', '<span class="s">Kein Klassiker, aber spannend</span>') + `<section class="karte dicht">${exp.map(([p, x]) => aZeile(p, x[0])).join('')}</section>` : ''}${rz.length ? kopf('In deinen Rezepten') + `<section class="karte dicht">${rz.slice(0, 6).map((x) => zeile('auf:rezept/' + x.id, 'besteck', 'gelb', x.t, rzMeta(x))).join('')}</section>` : ''}`, `${esc(aFam(n)[0])}, Saison: ${esc(d[1])}`);
+  },
+  kombi() {
+    const w = (V.km || []).filter((n) => AROMA[n]), p = w.flatMap((a, i) => w.slice(i + 1).map((b) => [a, b, aNah[a].get(b)])), alle_ = w.length ? aN.filter((n) => !w.includes(n) && w.every((x) => aNah[x].has(n))) : [], gut = p.filter((x) => x[2]).length;
+    return bseite('kochen', 'Kombi-Werkstatt', `${w.length ? `<section class="karte dicht">${w.map((n) => `<div class="zl gsz"><i style="background:${aFarbe(n)}"></i><button class="zt tipp-an" data-a="auf:aroma/${esc(n)}"><b>${esc(n)}</b></button><button class="link klein" data-a="kombiweg:${esc(n)}">Weg</button></div>`).join('')}</section>` : ''}${w.length < 4 ? `<label class="fe" for="gsk">${w.length ? 'Noch eine Zutat' : 'Womit fängst du an?'}<select id="gsk"><option value="">Aussuchen</option>${aN.filter((n) => !w.includes(n)).map((n) => `<option>${esc(n)}</option>`).join('')}</select></label>` : ''}<button class="breit" data-a="kombizufall">Überrasch mich</button>
+${p.length ? kopf('Passt das zusammen?', `<span class="s">${gut === p.length ? 'Ja, alles' : gut ? `${gut} von ${p.length}` : 'Eher neu'}</span>`) + `<section class="karte dicht">${p.map(([a, b, x]) => `<div class="zl"><span class="zt"><b>${esc(a)} und ${esc(b)}</b><span class="s">${x ? (x[1] ? 'Zum Ausprobieren: ' : '') + esc(x[0]) : 'Kenne ich nicht als Paar. Eine gemeinsame Zutat kann sie verbinden.'}</span></span></div>`).join('')}</section>` : ''}
+${w.length ? kopf(w.length === 1 ? 'Passt dazu' : 'Passt zu allen', `<span class="s">${alle_.length}</span>`) + (alle_.length ? (w.length < 4 ? chips('kombidazu', alle_.map((n) => [n, n])) : `<section class="karte s">${esc(alle_.join(', '))}</section>`) : '<section class="karte s">Da gibt es nichts Gemeinsames. Tausch mal eine Zutat.</section>') : ''}${w.length > 1 ? `<button class="ja" data-a="kombigericht">Als Gericht für ${KMON[kNun()]} merken</button>` : ''}`, 'Bis zu vier Zutaten.');
+  }
+});
+const kombiDazu = (n) => { const l = V.km || []; if (AROMA[n] && !l.includes(n) && l.length < 4) V.km = [...l, n]; buzz(); zeig(); };
+Object.assign(AKT, {
+  gsfam(k) { V.gsf = k; zeig(); }, kombimit(n) { V.km = [n]; AKT.auf('kombi'); }, kombidazu: kombiDazu, kombiweg(n) { V.km = V.km.filter((x) => x !== n); zeig(); }, kombizufall() { V.km = aTrio(); buzz(); zeig(); },
+  kombigericht() { const m = kM(), g = { id: neuId('g'), t: V.km.join(', '), s: 'Eigene Kombi', n: '', done: false }; m.g.push(g); gespeichert(); sag('Steht bei Kochen', () => { m.g.splice(m.g.indexOf(g), 1); }); }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'gsq') { V.gsq = e.target.value; zeig(); } });
+document.addEventListener('change', (e) => { if (e.target.id === 'gsk' && e.target.value) kombiDazu(e.target.value); });

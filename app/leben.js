@@ -1,7 +1,7 @@
 /* Leben: ein Board mit allen Bereichen, dazu ToDos und Ideen.
    Eingaben mit data-o="liste.id.feld" speichern sich von selbst, AKT.um und AKT.sw schalten Felder um. */
 'use strict';
-const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', koeln: '#5A5699', bahn: '#33566B', vision: '#7A3F58', stat: '#6A4B3C', essen: '#4A7038' };
+const FB = { sport: '#A8452F', todos: '#2B5C82', geld: '#39694F', kochen: '#855F18', lesen: '#684C89', musik: '#2A3A66', ideen: '#9C4468', hobby: '#1D6A70', listen: '#565F75', koeln: '#5A5699', bahn: '#33566B', vision: '#7A3F58', stat: '#6A4B3C', essen: '#4A7038', merk: '#8A4B2E' };
 const bseite = (b, t, inhalt, s) => seite(t, inhalt, s, undefined, FB[b]);
 const euro = (v) => komma(v, v % 1 ? 2 : 0) + ' €', tage = (k) => Math.round((ausK(k) - ausK(heuteK())) / 864e5), datum = (k, j) => lang(k, { weekday: 'short', day: 'numeric', month: 'short', ...(j || k.slice(0, 4) !== heuteK().slice(0, 4) ? { year: 'numeric' } : {}) });
 const wann = (k) => { const n = tage(k); return n < -1 ? `seit ${-n} Tagen fällig` : n === -1 ? 'seit gestern fällig' : n === 0 ? 'heute' : n === 1 ? 'morgen' : n < 7 ? lang(k, { weekday: 'long' }) : datum(k); };
@@ -45,7 +45,9 @@ function umzug() {
   // 6: Listen mit eigenen Funktionen
   if (S.mig < 6) artenAn();
   if (S.mig < 7) { packUm(); /* „Irgendwann mal“ gibt es nicht mehr, was dort stand, wird eine Idee */ S.ideen.forEach((x) => { if (x.art === 'traum') x.art = 'idee'; }); }
-  S.mig = 7; merke(); verknuepfe();
+  /* 8: Kreatin und Magnesium werden ein Habit; geschafft ist ein Tag, an dem beides drin war. Die alten pausieren und behalten ihren Verlauf */
+  if (S.mig < 8) { const a = da('kreatin'), b = da('magnesium'); if (a && b && !a.aus && !b.aus && !da('krema')) { const log = {}; Object.keys(a.log).forEach((d) => { if (ok(a, d) && ok(b, d)) log[d] = 1; }); S.habits.splice(S.habits.indexOf(a), 0, { ...HB('krema', 'Kreatin und Magnesium', 'Beides zusammen nehmen', a.part, a.ic, a.col, a.ziel), log, ...(a.seit ? { seit: a.seit } : {}) }); a.aus = b.aus = true; S.routines.forEach((r) => { const i = r.steps.findIndex((x) => x.h === 'kreatin' || x.h === 'magnesium'); if (i < 0) return; if (r.steps.some((x) => x.h === 'kreatin')) { const x = r.steps.find((q) => q.h === 'kreatin'); x.h = 'krema'; x.t = 'Kreatin und Magnesium'; } r.steps = r.steps.filter((x) => x.h !== 'magnesium'); }); if (!S.routines.some((r) => r.steps.some((x) => x.h === 'krema'))) { const r = S.routines.find((q) => q.id === 'morgen'); if (r) r.steps.unshift({ t: 'Kreatin und Magnesium', m: 1, h: 'krema', done: false }); } } }
+  S.mig = 8; merke(); verknuepfe();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
@@ -67,7 +69,7 @@ const weiter = (k, r) => { const h = heuteK(); let d = ausK(k); const tagN = d.g
 function todoHaken(l, id) {
   const f = todo(l + '~' + id); if (!f) return; const { x } = f, alt = JSON.parse(JSON.stringify(x)), zur = () => { Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, alt); }; buzz();
   if (!x.done && x.r) { x.d = weiter(x.d || heuteK(), x.r); x.zu = heuteK(); (x.u || []).forEach((u) => { u.done = false; }); gespeichert(); sag('Erledigt, kommt wieder ' + wann(x.d), zur); return; }
-  x.done = !x.done; if (x.done) x.k = heuteK(); else delete x.k; gespeichert(); sag(x.done ? 'Erledigt, noch ein Licht an' : 'Wieder offen', zur); if (x.done) Blick.an(1);
+  x.done = !x.done; if (x.done) x.k = heuteK(); else delete x.k; gespeichert(); sag(x.done ? 'Erledigt' : 'Wieder offen', zur); if (x.done) Blick.an(1);
 }
 /* „Müll raus morgen!“ -> Text, Datum, hohe Priorität */
 function lies(t) {
@@ -94,19 +96,20 @@ const anZeile = (x) => x.todo || zeile('auf:' + x.a, '', '', x.t, x.s);
 const kachel = (a, b, n, i, gross, klein, mehr, x) => `<button data-a="auf:${a}" class="b ${x || ''}" style="--b:${FB[b]}"><span class="bg">${I(i, 120)}</span><span class="bk">${I(i, 21)}${n}</span>${mehr || ''}<span class="bz">${gross}</span><span class="bs">${klein}</span></button>`;
 /* wie kachel, mit Bild dahinter, wenn es eins gibt */
 const fotoKachel = (a, b, n, i, u, gross, klein, x) => u ? `<button data-a="auf:${a}" class="b vis ${x || ''}" style="--b:${FB[b]}"><img src="${u}" alt=""><span class="bk">${I(i, 21)}${n}</span><span class="bz">${gross}<span class="bs">${klein}</span></span></button>` : kachel(a, b, n, i, gross, klein, '', x);
-const buchKachel = (x) => (a, b, n, i, gross, klein) => kachel(a, b, n, i, gross, klein, `<span class="bcov">${cover(x, 'buecher')}</span>`), kochBild = () => { const e = S.kochen.log.find((x) => x.foto), r = S.rezepte.find((x) => x.foto); return e ? fotoUrl(e.id) : r ? fotoUrl(r.foto) : ''; };
+const buchKachel = (x) => (a, b, n, i, gross, klein) => kachel(a, b, n, i, gross, klein, `<span class="bcov">${cover(x, 'buecher')}</span>`), KOCHBILD = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#7a4a1e"/><stop offset="1" stop-color="#3a2114"/></linearGradient><radialGradient id="b" cy=".9" r=".75"><stop stop-color="#ffb24d" stop-opacity=".75"/><stop offset="1" stop-color="#ffb24d" stop-opacity="0"/></radialGradient></defs><path fill="url(#a)" d="M0 0h300v340H0z"/><circle cx="150" cy="210" r="170" fill="url(#b)"/><g fill="none" stroke="#ffe9c9" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"><path d="M105 120q-16-20 0-40t0-38"/><path d="M198 112q-16-20 0-40t0-38"/></g><g><path d="M128 74q26 2 44-20 6 30-20 42-16 6-24-22z" fill="#6f9a4b"/><path d="M130 76q18 4 34-12" fill="none" stroke="#3f6530" stroke-width="3"/><g transform="translate(88 142)"><circle r="19" fill="#e8883a"/><circle r="12" fill="#f3a75c"/><circle r="4" fill="#e8883a"/></g><path d="M196 126q34 2 44 32-30-2-52-16z" fill="#c9382c"/><path d="M196 126q-8-4-10-14" stroke="#5d7f3a" stroke-width="6" fill="none" stroke-linecap="round"/><g transform="translate(150 134)"><path d="M-7 8h14l4 24h-22z" fill="#a9c37a"/><circle cx="-13" cy="0" r="14" fill="#5b8a45"/><circle cx="12" cy="-1" r="15" fill="#4e7c3c"/><circle cy="-11" r="15" fill="#699a50"/></g><path d="M64 182l22-10 8 20-22 8z" fill="#f2e3c4"/><path d="M212 178l24-4 4 20-24 4z" fill="#f2e3c4"/></g><path d="M40 196h220q-10 66-110 66T40 196z" fill="#23262d"/><path d="M40 196h220q-1 7-4 13H44q-3-6-4-13z" fill="#3b4049"/><path d="M256 199l40-22" stroke="#23262d" stroke-width="13" stroke-linecap="round"/><path d="M112 262q-20 26 4 42-4-18 12-28 0 20 14 32 6-20 2-34 18 12 14 34 22-16 12-46z" fill="#ff9a3c"/><path d="M132 268q-8 18 8 30 2-16 10-24 6 12 4 24 14-12 6-30z" fill="#ffd27a"/></svg>');
 Object.assign(SICHT, {
   leben() {
     const r = rNaechstes(), p = heutePlan(), f = faellig().length, o = offen().length, m = summe('mir'), i = summe('ich'), bu = S.buecher.find((x) => x.s === 'lese'), ko = kNaechstes(), hp = S.habits.find((h) => h.id === 'platten'), co = S.alben.filter((x) => x.c).slice(0, 4), id = S.ideen.filter((x) => !x.done).length, [kc] = esSumme(heuteK()), hz = hobbyZeit(0), kg = kochNaechstes(), hw = S.habits.find((h) => h.id === 'lesen');
-    return `<header class="titel zeil"><h1>Leben</h1><button class="rund still such1" data-a="finden" aria-label="Suche">${I('lupe', 26)}</button><button class="rund still" data-a="auf:einst" aria-label="Einstellungen">${I('regler', 26)}</button></header><div class="in">${wFeld()}${teilKarte()}${fueKarte()}<div class="board">
+    return `<header class="titel zeil"><h1>Leben</h1><button class="rund still such1" data-a="finden" aria-label="Suche">${I('lupe', 26)}</button><button class="rund still" data-a="auf:einst" aria-label="Einstellungen">${I('regler', 26)}</button></header><div class="in">${wFeld()}${fueKarte()}<div class="board">
 ${kachel('sport', 'sport', 'Sport', 'schuh', r ? tage(r.k) : 'Los', r ? `${tage(r.k) === 1 ? 'Tag' : 'Tage'} bis ${esc(r.t)}` : 'Trag dein nächstes Rennen ein', istTraining(p) ? `<span class="bm">Heute<b>${esc(p.title)}</b>${p.done ? 'geschafft' : esc(planText(p))}</span>` : '', 'gr')}
 ${kachel('todos', 'todos', 'ToDos', 'kreis', f || o, f ? `heute fällig, ${o} offen` : o ? 'offen' : 'Alles erledigt')}
 ${kachel('geld', 'geld', 'Finanzen', 'schwein', i ? euro(i) : m ? euro(m) : laAboSumme() ? euro(Math.round(laAboSumme())) : '0 €', i ? (m ? `zu zahlen, ${euro(m)} kriegst du` : 'musst du noch zahlen') : m ? 'kriegst du noch' : laAboSumme() ? 'im Monat für Abos' : 'Alles quitt')}
-${fotoKachel('kochen', 'kochen', 'Kochen', 'topf', kochBild(), `<span class="wort">${esc(kM().n)}</span>`, kg ? esc(kg.t) : `Küche im ${KMON[kNun()]}`)}
+${fotoKachel('kochen', 'kochen', 'Kochen', 'topf', KOCHBILD, `<span class="wort">${esc(kM().n)}</span>`, kg ? esc(kg.t) : `Küche im ${KMON[kNun()]}`)}
 ${(bu && bu.c ? buchKachel(bu) : kachel)('lesen', 'lesen', 'Lesen', 'buecher', bu && bu.p ? Math.round((bu.seite || 0) / bu.p * 100) + ' %' : `<span class="wort">${bu ? 'Seite ' + (bu.seite || 0) : 'Regal'}</span>`, bu ? esc(bu.t) : hw && ok(hw, heuteK()) ? 'Heute schon gelesen' : 'Eine Seite reicht')}
 ${kachel('musik', 'musik', 'Musik', 'platte', ko ? tage(ko.k) || 'Heute' : hp ? `${inWoche(hp, heuteK())} von ${hp.ziel}` : S.alben.filter((x) => x.hab).length, ko ? `${tage(ko.k) === 0 ? 'ist' : tage(ko.k) === 1 ? 'Tag bis' : 'Tage bis'} ${esc(ko.t)}` : 'Platten diese Woche', co.length ? `<span class="bc">${co.map((x) => cover(x, 'alben')).join('')}</span>` : '', 'gr')}
 ${spielKachel()}
 ${kachel('fokus', 'fokus', 'Fokuszeit', 'baum', S.fokus.an ? '<span class="wort">Läuft</span>' : fokusSumme(0) ? dauer(fokusSumme(0)) : '<span class="wort">Handy weg</span>', S.fokus.an ? esc(S.fokus.an.t || 'Dranbleiben') : fokusSumme(0) ? 'diese Woche' : 'Fünf Minuten reichen', '', 'gr')}
+${merkKachel()}
 ${kachel('ideen', 'ideen', 'Ideen', 'birne', id || '', id ? 'gemerkt' : 'Wünsche und Geschenke')}
 ${fotoKachel('koeln', 'koeln', 'Köln', 'ort', weltBild('stadt'), S.orte.filter((x) => x.s === 'will').length || '<span class="wort">Los</span>', S.orte.some((x) => x.s === 'will') ? 'willst du noch hin' : 'Restaurants und mehr')}
 ${kachel('hobbys', 'hobby', 'Hobbys', 'ball', S.hobbyan.h ? '<span class="wort">Läuft</span>' : S.gern.length || '<span class="wort">Los</span>', S.hobbyan.h ? esc((hob(S.hobbyan.h) || {}).t) : S.gern.length ? 'Sachen, die du gern machst' : 'Was machst du gern?')}
@@ -116,7 +119,7 @@ ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`
 ${ticketKachel()}
 ${farbKachel()}
 ${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
-${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['lohn', 'Belohnung', 'geschenk'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['sichern', 'Sicherung', 'laptop'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
+${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['sichern', 'Sicherung', 'laptop'], ['rein', 'Einfügen', 'plus'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   todos() {
     const f = faellig(), da = new Set(f.map((q) => q.x)), e = S.l.ged.filter((x) => !x.done && !+x.p && !da.has(x)), op = ohnePrio().length;
@@ -171,7 +174,7 @@ Object.assign(AKT, {
 });
 Object.assign(HAK, { um: AKT.um, todo(a) { const [l, id] = a.split('~'); todoHaken(l, id); }, unter(z) { const [l, id, i] = z.split('~'), u = punkt(l + '~' + id).x.u[i]; u.done = !u.done; buzz(); gespeichert(); } });
 Object.assign(FORM, {
-  gedanke() { const t = wert('ged'); if (!t) return; if (/^https?:\/\/\S+$/.test(t)) { $('ged').value = ''; V.teil = { inhalt: t }; AKT.auf('einordnen/neu'); return; } const x = lies(t); S.l.ged.unshift(x); $('ged').value = ''; gespeichert(); sag(x.d ? 'Notiert für ' + wann(x.d) : 'Liegt im Eingang bei ToDos', () => { S.l.ged.splice(S.l.ged.indexOf(x), 1); }); },
+  gedanke() { const t = wert('ged'); if (!t) return; if (/^https?:\/\/\S+$/.test(t)) { $('ged').value = ''; merkNeu({ li: t }); return; } const x = lies(t); S.l.ged.unshift(x); $('ged').value = ''; gespeichert(); sag(x.d ? 'Notiert für ' + wann(x.d) : 'Liegt im Eingang bei ToDos', () => { S.l.ged.splice(S.l.ged.indexOf(x), 1); }); },
   todoneu(id) { const t = wert('sn'); if (!t) return; S.themen.find((x) => x.id === id).p.push(lies(t)); $('sn').value = ''; gespeichert(); $('sn').focus(); },
   unterneu(a) { const t = wert('un'); if (!t) return; const { x } = punkt(a); (x.u = x.u || []).push({ t, done: false }); $('un').value = ''; gespeichert(); $('un').focus(); },
   ideefach(i) { const f = 'if' + i, w = V.idf[+i], t = wert(f); if (!t) return; const e = t.match(wEuro), x = { ...IDEE(V.idee || 'kauf', wGross((e ? t.replace(e[0], '') : t).replace(/[,\s]+$/, '').trim() || t)), w, pr: e ? zahlAus(e[1]) : '' }; $(f).value = ''; schonDa('ideen', x); sag('Gemerkt', wraus(S.ideen, x)); $(f).focus({ preventScroll: true }); },
