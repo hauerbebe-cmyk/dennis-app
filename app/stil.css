@@ -164,3 +164,4 @@ button.wt{text-align:left;width:100%;font:inherit;color:inherit}button.wt:active
 .vbk{pointer-events:none}.vbk svg{display:block;width:100%;fill:none;stroke:#23293a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.vbk .v{fill:#23293a;stroke-width:1}
 .vbj,.vbu{left:0;right:0;text-align:center;white-space:nowrap}.vbj{top:-1cqw;font:400 23cqw/1 Marker,cursive;letter-spacing:.06em}.vbu{top:19cqw;font:400 7cqw/1 Hand,cursive}
 [data-theme=dark] .vbp{filter:brightness(.9)}
+.jetzt summary{margin-top:14px;min-height:32px}
