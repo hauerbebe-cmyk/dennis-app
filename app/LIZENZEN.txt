@@ -4,4 +4,6 @@ Fremde Bausteine:
 - PDF.js 3.11.174, Apache License 2.0, Copyright 2023 Mozilla Foundation (pdf.js, pdf.worker.js)
 - Young Serif, SIL Open Font License 1.1, Copyright 2023 The Young Serif Project Authors (serif.woff2)
 - Figtree, SIL Open Font License 1.1, Copyright 2022 The Figtree Project Authors (figtree.woff2)
+- Covered By Your Grace, Nothing You Could Do, SIL Open Font License 1.1, Copyright 2010 Kimberly Geswein (marker.woff2, hand.woff2)
+- Special Elite, Apache License 2.0, Copyright Astigmatic (tippen.woff2)
 MIT: https://opensource.org/license/mit, OFL: https://openfontlicense.org, Apache: https://www.apache.org/licenses/LICENSE-2.0
