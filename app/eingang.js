@@ -26,6 +26,12 @@ const EPAKET = {
     if (LART[x.typ]) { L.art = x.typ; L.f = LART[x.typ].f || L.f; } if (gr.length) L.gr = gr;
     (Array.isArray(x.p) ? x.p : []).forEach((q) => { const t = eText(q.t, 120); if (!t) return; let y = L.p.find((r) => fold(r.t).trim() === fold(t).trim()); if (!y) { y = { id: neuId('e') + kurz(t), t, done: false, n: '', li: '' }; L.p.push(y); } Object.assign(y, nurDa({ g: eText(q.g, 40), n: eText(q.n, 1000), w: eText(q.w, 80) })); if (q.da) y.da = true; if (q.done) y.done = true; if (Array.isArray(q.u) && !(y.u || []).length) y.u = q.u.map((u) => ({ t: eText(u, 80), done: false })); });
   },
+  /* vorhandenen Eintrag umbenennen, ändern oder wegnehmen; wo ist der Name der Liste, falls es den Namen öfter gibt */
+  aendern(x, alt) {
+    const t = fold(eText(x.t, 200)).trim(), wo = fold(eText(x.wo, 60)).trim(), l = [...eAlle()].filter(([k, y]) => typeof y === 'object' && fold(eName(k, y)).trim() === t && (!wo || fold(eWas(k)).trim() === wo)); if (l.length !== 1) return; const [k, y] = l[0], a = JSON.parse(JSON.stringify(y)); alt.push([k, a]);
+    if (x.weg) { const q = eListe(eTeil(k)[0]); q.splice(q.indexOf(y), 1); return; } if (x.neu) { if (y.t !== undefined) y.t = eText(x.neu, 200); else y.n = eText(x.neu, 200); }
+    Object.entries(x.werte || {}).forEach(([f, v]) => { if (f !== 'id' && ['string', 'number', 'boolean'].includes(typeof v)) y[f] = v; });
+  },
   async hobby(x, alt) { const t = eText(x.t, 80); if (!t) return; const zl = (Array.isArray(x.zl) ? x.zl : []).filter((c) => HK.some((k) => k[0] === c)); await eLege('gern', GERN(t), nurDa({ zl, n: eText(x.n, 1000), kat: HKAT.some((k) => k[0] === x.kat) ? x.kat : '' }), x.foto, alt); },
   farben(x, alt) { const l = (q) => (Array.isArray(q) ? q : []).filter((y) => Array.isArray(y) && /^#[0-9a-f]{6}$/i.test(y[1])).map((y) => [eText(y[0], 40), y[1].toUpperCase()]).slice(0, 30), gut = l(x.gut); if (!gut.length) return; alt.push(['farben|x', JSON.parse(JSON.stringify(S.farben))]); S.farben = { t: eText(x.t, 60), s: eText(x.s, 80), gut, neutral: l(x.neutral), weg: l(x.weg), metall: eText(x.metall, 160) }; },
   text(x) { reinTu(reinLies(eText(x.t, 60000)).filter((a) => !a.frei)); }
@@ -38,7 +44,7 @@ let eLauf = false;
 async function eHol(zeilen) {
   if (eLauf || !zeilen.length || !sp || sp.status !== 'ok') return; eLauf = true; let n = 0; const fertig = [];
   try {
-    for (const z of zeilen.slice().sort((a, b) => a.am < b.am ? -1 : 1)) { let p; try { p = JSON.parse(z.inhalt); } catch (e) { console.warn('Eingang unlesbar', z.id); continue; } if (!(p.claude >= 1 && p.claude <= 5) || !p.id) continue; /* höhere Zahl: braucht eine neuere App, bleibt liegen */ if (!S.eing.some((q) => q.id === eText(p.id, 80))) n += await eTu(p, z.am); fertig.push(z.id); }
+    for (const z of zeilen.slice().sort((a, b) => a.am < b.am ? -1 : 1)) { let p; try { p = JSON.parse(z.inhalt); } catch (e) { console.warn('Eingang unlesbar', z.id); continue; } if (!(p.claude >= 1 && p.claude <= 6) || !p.id) continue; /* höhere Zahl: braucht eine neuere App, bleibt liegen */ if (!S.eing.some((q) => q.id === eText(p.id, 80))) n += await eTu(p, z.am); fertig.push(z.id); }
     if (n) { gespeichert(); sag(n === 1 ? 'Claude hat dir was reingelegt' : `Claude hat dir ${n} Sachen reingelegt`); } else if (fertig.length) merke();
     for (let i = 0; i < 40 && fertig.length; i++) { await new Promise((f) => setTimeout(f, 1500)); if (sp.status !== 'ok' || sp.offen(S)) continue; const { error } = await sb.from('geteilt').delete().in('id', fertig).then((x) => x, (e) => ({ error: e })); if (error) console.warn('Eingang', error); break; } // erst löschen, wenn alles gesichert ist
   } finally { eLauf = false; }
@@ -50,6 +56,6 @@ Object.assign(AKT, {
   eok(id) { const q = S.eing.find((x) => x.id === id); if (q) { q.ok = true; q.alt = []; gespeichert(); } },
   eweg(id) {
     const q = S.eing.find((x) => x.id === id); if (!q) return; q.neu.slice().reverse().forEach((k) => { const [p, i] = eTeil(k), x = eFind(k); if (!x) return; if (p === 'betze') { delete S.betze[i]; return; } const l = eListe(p); l.splice(l.indexOf(x), 1); if (x.foto && sp) sp.fotoWeg(x.foto); });
-    q.alt.forEach(([k, a]) => { const x = eFind(k); if (!x) return; if (x.foto && x.foto !== a.foto && sp) sp.fotoWeg(x.foto); Object.keys(x).forEach((f) => { delete x[f]; }); Object.assign(x, a); }); q.ok = true; q.neu = []; q.alt = []; buzz(); gespeichert(); sag('Wieder raus');
+    q.alt.forEach(([k, a]) => { const x = eFind(k); if (!x) { const [p] = eTeil(k); if (p !== 'betze' && p !== 'farben') eListe(p).push(a); return; } if (x.foto && x.foto !== a.foto && sp) sp.fotoWeg(x.foto); Object.keys(x).forEach((f) => { delete x[f]; }); Object.assign(x, a); }); q.ok = true; q.neu = []; q.alt = []; buzz(); gespeichert(); sag('Wieder raus');
   }
 });

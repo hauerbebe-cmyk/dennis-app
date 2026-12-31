@@ -22,8 +22,6 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Geld', 'schwein', 'mint', 'geld', () => S.schulden.length, 'Wer dir was schuldet, was regelmäßig rausgeht'],
   ['ToDos', 'kreis', 'blau', 'todos', () => alle().length, 'Alles, was dir im Kopf rumschwirrt'],
   ['Wettbewerbe', 'pokal', 'orange', 'sport', () => S.rennen.length, 'Läufe, die du planst'],
-  ['Stadionbesuche', 'pokal', 'rot', 'spiele', () => Object.keys(S.betze).length, 'Wo warst du diese Saison?'],
-  ['Wünsche für deine Lichter', 'geschenk', 'gelb', 'lohn', () => S.lohn.w.length, 'Womit willst du dich belohnen?'],
   ['Geburtstag', 'geschenk', 'orange', 'einst', () => S.geb ? 1 : 0, 'Dann feiert Köln mit'],
   ['Erinnerungen', 'glocke', 'orange', 'erinnern', () => Erinner.stand === 'an' ? 1 : 0, 'Sind auf diesem Handy noch aus']
 ];
