@@ -115,7 +115,7 @@ Object.assign(AKT, {
     if (tel) window.open(`https://wa.me/${tel}?text=${encodeURIComponent(t)}`, '_blank', 'noopener'); else if (navigator.share) ok = await navigator.share({ text: t }).then(() => true, () => false); else await navigator.clipboard.writeText(t).then(() => sag('Text ist kopiert'), () => { ok = false; });
     if (!ok) return; const alt = x.d; x.d = dk(plus(new Date(), 3)); if ($('od')) $('od').value = x.d; gespeichert(); sag('Ich erinnere dich in 3 Tagen nochmal', () => { x.d = alt; });
   },
-  lapack(a) { const { x } = stueck(a); V.pk = { t: x.t, b: ['immer', ...(x.hund ? ['hund'] : [])], tg: x.tg || '' }; AKT.auf('packneu'); }
+  lapack(a) { const { x } = stueck(a); V.pk = { t: x.t, b: ['klam', 'bad', 'immer', ...(x.hund ? ['hund'] : [])], tg: x.tg || '' }; AKT.auf('packneu'); }
 });
 { const alt = AKT.auf; AKT.auf = (z) => { if (z === 'laart/abo') z = 'geld'; if (z.startsWith('laart/')) z = 'sammlung/' + laMuss(z.slice(6)).id; if (z.startsWith('sammlung/')) { V.law = ''; V.laz = ''; V.lg = ''; V.lam = {}; } alt(z); }; }
 

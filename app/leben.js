@@ -44,7 +44,8 @@ function umzug() {
   if (S.mig < 5) { alle().forEach(({ x }) => { if (x.w && !+x.p) x.p = '1'; delete x.w; }); runden(); }
   // 6: Listen mit eigenen Funktionen
   if (S.mig < 6) artenAn();
-  S.mig = 6; merke(); verknuepfe();
+  if (S.mig < 7) packUm();
+  S.mig = 7; merke(); verknuepfe();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
