@@ -5,7 +5,6 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Alben, die du hören willst', 'kopfh', 'mint', 'platten/will', () => S.alben.filter((x) => x.will).length, 'Deine Wunschliste'],
   ['Konzerte mit Ticket', 'ticket', 'orange', 'musik', () => S.konzerte.filter((x) => x.s === 'geh' && (!x.k || x.k >= heuteK())).length, 'Band, Datum, Halle'],
   ['Konzerte, vielleicht', 'ticket', 'blau', 'musik', () => S.konzerte.filter((x) => x.s === 'maybe').length, 'Wo du noch überlegst'],
-  ['Konzerte, auf denen du warst', 'stern', 'gelb', 'gewesen', () => S.konzerte.filter(kWar).length, 'Band und Jahr reicht, bewerten kannst du später'],
   ['Bücher im Regal', 'buecher', 'lila', 'regal/hab', () => S.buecher.filter((x) => x.hab).length, 'Autor und Titel, oder ein Foto vom Regal'],
   ['Was du gerade liest', 'buecher', 'blau', 'lesen', () => S.buecher.filter((x) => x.s === 'lese').length, 'Dann zählt die App deine Seiten'],
   ['Leseliste', 'birne', 'mint', 'regal/will', () => S.buecher.filter((x) => x.s === 'will').length, 'Was du noch lesen willst'],
@@ -17,21 +16,19 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Kostümideen', 'maske', 'rot', 'sammlung/kostueme', () => (S.listen.find((x) => x.id === 'kostueme') || { p: [] }).p.length, 'Karneval kommt schneller, als man denkt'],
   ['Geschenkideen', 'geschenk', 'rot', 'ideen', () => S.ideen.filter((x) => x.art === 'geschenk').length, 'Für wen, was, Anlass'],
   ['Sachen, die du kaufen willst', 'tasche', 'mint', 'ideen', () => S.ideen.filter((x) => x.art === 'kauf').length, 'Gern mit Preis'],
-  ['Irgendwann mal', 'birne', 'gelb', 'ideen', () => S.ideen.filter((x) => x.art === 'traum').length, 'Träume und Pläne'],
   ['Vision Board', 'bild', 'lila', 'vision', () => S.vision.length, 'Drei Bilder oder Sätze reichen'],
-  ['Geld', 'schwein', 'mint', 'geld', () => S.schulden.length, 'Wer dir was schuldet, was regelmäßig rausgeht'],
   ['ToDos', 'kreis', 'blau', 'todos', () => alle().length, 'Alles, was dir im Kopf rumschwirrt'],
   ['Wettbewerbe', 'pokal', 'orange', 'sport', () => S.rennen.length, 'Läufe, die du planst'],
-  ['Stadionbesuche', 'pokal', 'rot', 'spiele', () => Object.keys(S.betze).length, 'Wo warst du diese Saison?'],
-  ['Wünsche für deine Lichter', 'geschenk', 'gelb', 'lohn', () => S.lohn.w.length, 'Womit willst du dich belohnen?'],
-  ['Geburtstag', 'geschenk', 'orange', 'einst', () => S.geb ? 1 : 0, 'Dann feiert Köln mit'],
-  ['Erinnerungen', 'glocke', 'orange', 'erinnern', () => Erinner.stand === 'an' ? 1 : 0, 'Sind auf diesem Handy noch aus']
+  ['Geburtstag', 'geschenk', 'orange', 'einst', () => S.geb ? 1 : 0, 'Dann feiert Köln mit']
 ];
-const fueLeer = () => FUE.filter((x) => !x[4]());
+/* leer und trotzdem in Ordnung: einzelne Bereiche lassen sich ausblenden */
+const fueNein = () => geraet('fuenein') || [], fueLeer = () => FUE.filter((x) => !x[4]() && !fueNein().includes(x[0]));
 const fueKarte = () => { const n = fueLeer().length; return n && !geraet('fuelleraus') ? `<section class="karte dicht">${zeile('auf:fehlt', 'stift', 'orange', 'Was noch fehlt', n === 1 ? 'Eine Ecke ist noch leer' : `${n} Ecken sind noch leer`)}</section>` : ''; };
 SICHT.fehlt = () => {
-  const l = fueLeer(), d = FUE.filter((x) => x[4]()); return seite('Was noch fehlt', `<section class="karte"><div class="zw"><b>${d.length} von ${FUE.length} gefüllt</b></div><div class="bal"><i style="width:${d.length / FUE.length * 100}%"></i></div><div class="kn"><button class="ja" data-a="auf:rein">Alles auf einmal einfügen</button></div></section>${l.length ? kopf('Noch leer') + `<section class="karte dicht">${l.map((x) => zeile('auf:' + x[3], x[1], x[2], x[0], x[5])).join('')}</section>` : '<section class="karte jetzt"><h2>Alles gefüllt</h2></section>'}${d.length ? kopf('Schon da') + `<section class="karte dicht">${d.map((x) => { const n = x[4](); return zeile('auf:' + x[3], x[1], x[2], x[0], ['Geburtstag', 'Erinnerungen'].includes(x[0]) ? 'Eingerichtet' : n === 1 ? 'Ein Eintrag' : n + ' Einträge'); }).join('')}</section>` : ''}<button class="weg still" data-a="fuelleraus">${geraet('fuelleraus') ? 'Hinweis bei Leben wieder zeigen' : 'Hinweis bei Leben ausblenden'}</button>`, 'Kein Muss. Pack rein, was dir hilft.');
+  const l = fueLeer(), d = FUE.filter((x) => x[4]()), w = FUE.filter((x) => !x[4]() && fueNein().includes(x[0])), g = FUE.length - w.length; return seite('Was noch fehlt', `<section class="karte"><div class="zw"><b>${d.length} von ${g} gefüllt</b></div><div class="bal"><i style="width:${d.length / g * 100}%"></i></div><div class="kn"><button class="ja" data-a="auf:rein">Alles auf einmal einfügen</button></div></section>${l.length ? kopf('Noch leer') + `<section class="karte dicht">${l.map((x) => `<div class="zl"><button class="zt tipp-an fuez" data-a="auf:${x[3]}"><b>${esc(x[0])}</b><span class="s">${esc(x[5])}</span></button><button class="link klein" data-a="fuenein:${esc(x[0])}">Brauch ich nicht</button></div>`).join('')}</section>` : '<section class="karte jetzt"><h2>Alles gefüllt</h2></section>'}${d.length ? kopf('Schon da') + `<section class="karte dicht">${d.map((x) => { const n = x[4](); return zeile('auf:' + x[3], x[1], x[2], x[0], x[0] === 'Geburtstag' ? 'Eingerichtet' : n === 1 ? 'Ein Eintrag' : n + ' Einträge'); }).join('')}</section>` : ''}${w.length ? `<button class="weg still" data-a="fuealle">${mz(w.length, 'Einen ausgeblendeten Bereich', 'ausgeblendete Bereiche')} wieder zeigen</button>` : ''}<button class="weg still" data-a="fuelleraus">${geraet('fuelleraus') ? 'Hinweis bei Leben wieder zeigen' : 'Hinweis bei Leben ausblenden'}</button>`, 'Kein Muss. Pack rein, was dir hilft.');
 };
+AKT.fuenein = (n) => { geraet('fuenein', [...fueNein(), n]); buzz(); zeig(); sag('Ausgeblendet', () => { geraet('fuenein', fueNein().filter((x) => x !== n)); zeig(); }); };
+AKT.fuealle = () => { geraet('fuenein', []); zeig(); };
 AKT.fuelleraus = () => { geraet('fuelleraus', geraet('fuelleraus') ? 0 : 1); zeig(); };
 
 // ---- Alles auf einmal: Text mit Überschriften
@@ -49,7 +46,7 @@ const REIN = [
   [['orte', 'restaurants', 'will ich hin'], 'Orte in Köln', rOrt('will')], [['war ich schon', 'orte gewesen'], 'Orte, da warst du', rOrt('war')],
   ...[['', 'Hobbys', 'hobbys', 'hobbies', 'was ich gern mache'], ['tag', 'Tagesfüllend', 'tagesfullend', 'den ganzen tag'], ['std', 'Ein paar Stunden', 'ein paar stunden', 'paar stunden'], ['stunde', 'Eine Stunde', 'eine stunde'], ['min', 'Ein paar Minuten', 'ein paar minuten', 'paar minuten']].map(([c, n, ...w]) => [w, n, (z) => ({ l: S.gern, x: GERN(z, c), da: (y) => rGleich(y.t, z) })]),
   [['serien'], 'Serien', rListe('serien', 'Serie')], [['filme'], 'Filme', rListe('serien', 'Film')], [['dokus'], 'Dokus', rListe('serien', 'Doku')], [['kostume', 'kostumideen'], 'Kostümideen', (z) => { const L = S.listen.find((q) => q.art === 'kostuem'); if (!L) return rListe('kostueme')(z); const x = laNeu(L, z); return { l: L.p, x, da: (y) => rGleich(y.t, x.t) }; }],
-  [['geschenke fur', 'geschenkliste'], 'Geschenke für', (z) => ({ l: S.gfuer, x: { id: neuId('g') + kurz(z), t: wGross(z) }, da: (y) => rGleich(y.t, z) })], [['wohnung', 'fur die wohnung'], 'Für die Wohnung', rIdee('kauf', 'Wohnung')], [['geschenke', 'geschenkideen'], 'Geschenkideen', rIdee('geschenk')], [['kaufen', 'will ich kaufen', 'wunsche'], 'Will ich kaufen', rIdee('kauf')], [['ideen'], 'Ideen', rIdee('idee')], [['irgendwann', 'irgendwann mal', 'traume'], 'Irgendwann mal', rIdee('traum')],
+  [['geschenke fur', 'geschenkliste'], 'Geschenke für', (z) => ({ l: S.gfuer, x: { id: neuId('g') + kurz(z), t: wGross(z) }, da: (y) => rGleich(y.t, z) })], [['wohnung', 'fur die wohnung'], 'Für die Wohnung', rIdee('kauf', 'Wohnung')], [['geschenke', 'geschenkideen'], 'Geschenkideen', rIdee('geschenk')], [['kaufen', 'will ich kaufen', 'wunsche'], 'Will ich kaufen', rIdee('kauf')], [['ideen', 'irgendwann', 'irgendwann mal', 'traume'], 'Ideen', rIdee('idee')],
   [['vision', 'vision board'], 'Vision Board', (z) => ({ l: S.vision, x: { id: neuId('w') + kurz(z), t: z, col: FARBE[S.vision.length % 6], gr: false }, da: (y) => rGleich(y.t, z) })],
   [['todos', 'todo', 'aufgaben'], 'ToDos', (z) => { const x = lies(z); return { l: S.l.ged, x, da: (y) => rGleich(y.t, x.t) && !y.done }; }],
   [['wettbewerbe', 'laufe', 'rennen'], 'Wettbewerbe', (z) => { const p = rTeile(z), k = p.slice(1).map(datumLies).find(Boolean) || '', km = (p.slice(1).map((q) => q.match(/^(\d+(?:[.,]\d+)?)\s*km$/i)).find(Boolean) || [])[1]; return { l: S.rennen, x: { id: neuId('r') + kurz(z), t: p[0], k, km: km ? zahlAus(km) : '', o: '', z: '', an: false, e: '', n: '' }, da: (y) => rGleich(y.t, p[0]) }; }],
