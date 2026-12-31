@@ -42,7 +42,9 @@ function umzug() {
   S.habits.sort((a, b) => (a.aus ? 1 : 0) - (b.aus ? 1 : 0) || a.part - b.part);
   // 5: aus „Wichtig“ wird eine Priorität, Morgen und Abend führen durch die Habits
   if (S.mig < 5) { alle().forEach(({ x }) => { if (x.w && !+x.p) x.p = '1'; delete x.w; }); runden(); }
-  S.mig = 5; merke(); verknuepfe();
+  // 6: Listen mit eigenen Funktionen
+  if (S.mig < 6) artenAn();
+  S.mig = 6; merke(); verknuepfe();
 }
 
 // ---- ToDos: Eingang (S.l.ged) und eigene Listen (S.themen). Adresse: liste~id
@@ -70,7 +72,7 @@ function todoHaken(l, id) {
 function lies(t) {
   const x = { done: false }; t = t.trim(); if (/!$/.test(t)) { x.p = '1'; t = t.replace(/\s*!+$/, ''); }
   const TG = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'], m = t.match(/^(.+?)\s+(?:am\s+|bis\s+)?(heute|morgen|übermorgen|sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag|\d{1,2}\.\d{1,2}\.)$/i);
-  if (m) { const w = m[2].toLowerCase(), n = new Date(); let d = null; if (w === 'heute') d = n; else if (w === 'morgen') d = plus(n, 1); else if (w === 'übermorgen') d = plus(n, 2); else if (TG.includes(w)) d = plus(n, ((TG.indexOf(w) - n.getDay() + 6) % 7) + 1); else { const [a, b] = w.split('.').map(Number); d = new Date(n.getFullYear(), b - 1, a); if (d.getMonth() !== b - 1) d = null; else if (dk(d) < heuteK()) d = new Date(n.getFullYear() + 1, b - 1, a); } if (d) { x.d = dk(d); t = m[1]; } }
+  if (m) { const w = m[2].toLowerCase(), n = new Date(); let d = null; if (w === 'heute') d = n; else if (w === 'morgen') d = plus(n, 1); else if (w === 'übermorgen') d = plus(n, 2); else if (TG.includes(w)) d = plus(n, ((TG.indexOf(w) - n.getDay() + 6) % 7) + 1); else { const [a, b] = w.split('.').map(Number); d = new Date(n.getFullYear(), b - 1, a); if (d.getMonth() !== b - 1) d = null; else if (dk(d) < heuteK()) d = new Date(n.getFullYear() + 1, b - 1, a); } if (d) { x.d = dk(d); t = m[1].replace(/[\s,]+$/, ''); } }
   return { id: neuId('a'), t, ...x };
 }
 const todoZeile = ({ L, x }, mit) => { const u = (x.u || []).length ? `${x.u.filter((q) => q.done).length} von ${x.u.length}` : '', s = [x.d && !x.done ? wann(x.d) : '', mit ? L.n : '', u, x.r ? (WDH.find((w) => w[0] === x.r) || [])[1] : ''].filter(Boolean).join(', '); return `<div class="zl"><button class="zt tipp-an ${x.done ? 'durch' : ''}" data-a="auf:todo/${L.id}~${x.id}"><b>${prZ(x)}${esc(x.t)}</b>${s ? `<span class="s ${x.d && x.d < heuteK() && !x.done ? 'rot' : ''}">${esc(s)}</span>` : ''}</button>${kreis(`todo:${L.id}~${x.id}`, x.done, x.t)}</div>`; };
@@ -113,7 +115,7 @@ ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`
 ${ticketKachel()}
 ${farbKachel()}
 ${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
-${visionKachel()}</div><div class="board drei">${[['lohn', 'Belohnung', 'geschenk'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['finden', 'Suche', 'lupe'], ['sichern', 'Sicherung', 'koffer'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
+${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['packen', 'Packlisten', 'koffer'], ['laart/abo', 'Abos', 'kalender'], ['lohn', 'Belohnung', 'geschenk'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['finden', 'Suche', 'lupe'], ['sichern', 'Sicherung', 'laptop'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   todos() {
     const f = faellig(), da = new Set(f.map((q) => q.x)), e = S.l.ged.filter((x) => !x.done && !+x.p && !da.has(x)), op = ohnePrio().length;
