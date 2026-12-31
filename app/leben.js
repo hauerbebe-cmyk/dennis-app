@@ -115,7 +115,7 @@ ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`
 ${ticketKachel()}
 ${farbKachel()}
 ${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
-${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['packen', 'Packlisten', 'koffer'], ['laart/abo', 'Abos', 'kalender'], ['lohn', 'Belohnung', 'geschenk'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['finden', 'Suche', 'lupe'], ['sichern', 'Sicherung', 'laptop'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
+${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['lohn', 'Belohnung', 'geschenk'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['sichern', 'Sicherung', 'laptop'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   todos() {
     const f = faellig(), da = new Set(f.map((q) => q.x)), e = S.l.ged.filter((x) => !x.done && !+x.p && !da.has(x)), op = ohnePrio().length;
