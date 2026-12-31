@@ -1,0 +1,28 @@
+/* Meine Farben: die persönliche Farbskala und ein Test, ob ein Kleidungsstück dazu passt.
+   S.farben: { t, s, gut, neutral, weg: [[Name, Hex]], metall }. Die Werte stehen nur in der Datenbank. */
+'use strict';
+FB.farben = '#6B5A4A';
+const faDa = () => S.farben.gut.length > 0, faHell = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150; };
+const faLab = (h) => { const n = parseInt(h.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map((v) => (v /= 255) > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92), f = (t) => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, x = f((r * .4124 + g * .3576 + b * .1805) / .95047), y = f(r * .2126 + g * .7152 + b * .0722), z = f((r * .0193 + g * .1192 + b * .9505) / 1.08883); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+const faAbstand = (a, b) => { const [l, m, n] = faLab(a), [p, q, r] = faLab(b); return Math.hypot((l - p) * .7, m - q, n - r); }, faKraft = (h) => Math.hypot(...faLab(h).slice(1)); // Helligkeit zählt weniger, die schwankt im Foto am meisten
+/* passt | geht | eher nicht, mit Begründung */
+function faUrteil(h) {
+  const F = S.farben, l = [...F.gut.map((x) => ['gut', ...x]), ...F.neutral.map((x) => ['neutral', ...x]), ...F.weg.map((x) => ['weg', ...x])].map((x) => [...x, faAbstand(h, x[2])]).sort((a, b) => a[3] - b[3]), n = l[0], g = l.find((x) => x[0] !== 'weg'), max = Math.max(...F.gut.map((x) => faKraft(x[1])));
+  if (n[0] === 'weg' && n[3] < 22 && g[3] > n[3] + 3) return { u: 'nein', t: 'Eher nicht', s: `Zu nah an ${n[1]}`, x: g }; if (faKraft(h) > max + 14) return { u: 'nein', t: 'Eher nicht', s: 'Zu kräftig für deinen Typ', x: g };
+  return g[3] < 15 ? { u: 'ja', t: 'Passt', s: `${g[0] === 'neutral' ? 'Neutral, nah an' : 'Nah an'} ${g[1]}`, x: g } : g[3] < 27 ? { u: 'geht', t: 'Geht', s: `Am nächsten ist ${g[1]}`, x: g } : { u: 'geht', t: 'Grenzfall', s: `Weit weg von deiner Skala, am nächsten ist ${g[1]}`, x: g };
+}
+const faFeld = (l, a, k) => `<div class="fag ${k || ''}">${l.map(([n, h], i) => `<button data-a="fagross:${a}~${i}" style="--f:${h}" aria-label="${esc(n)} groß zeigen"><i></i><span>${esc(n)}</span></button>`).join('')}</div>`;
+SICHT.farben = () => {
+  const F = S.farben, q = V.fat; if (!faDa()) return bseite('farben', 'Meine Farben', '<section class="karte s">Hier steht noch keine Farbskala. Schick sie Claude im Chat, dann landet sie hier.</section>');
+  return bseite('farben', 'Meine Farben', `<section class="karte"><b>Passt das zu mir?</b>${V.fab ? `<div class="fab"><img id="faimg" src="${V.fab}" alt="Dein Foto">${q ? `<i style="left:${q.x * 100}%;top:${q.y * 100}%;--f:${q.h}"></i>` : ''}</div>${q ? (() => { const u = faUrteil(q.h); return `<div class="fau" role="status"><i style="--f:${q.h}"></i><span class="zt"><b>${u.t}</b><span class="s">${esc(u.s)}</span></span><i style="--f:${u.x[2]}"></i></div>`; })() : ''}<div class="s">Tipp im Bild auf die Farbe, die du meinst. Tageslicht ist am ehrlichsten.</div>` : '<div class="s">Foto vom Pulli oder Stoff machen, Farbe antippen, fertig.</div>'}<label class="${V.fab ? 'breit' : 'ja'} fl">${V.fab ? 'Anderes Foto' : 'Foto machen'}<input type="file" id="faf" accept="image/*"></label></section>
+${kopf('Beste Farben', '<span class="s">Antippen für groß</span>')}${faFeld(F.gut, 'gut')}${F.neutral.length ? kopf('Neutrale') + faFeld(F.neutral, 'neutral') : ''}${F.weg.length ? kopf('Eher nicht') + faFeld(F.weg, 'weg', 'kl') : ''}${F.metall ? `<section class="karte dicht"><div class="zl"><span class="zt"><b>Schmuck</b><span class="s">${esc(F.metall)}</span></span></div></section>` : ''}`, esc([F.t, F.s].filter(Boolean).join(', ')));
+};
+document.addEventListener('change', async (e) => { const t = e.target; if (t.id !== 'faf' || !t.files[0]) return; try { V.fab = await verkleinert(t.files[0]); V.fat = null; zeig(); } catch (x) { console.warn(x); sag('Das Bild konnte ich nicht lesen'); } });
+document.addEventListener('click', (e) => {
+  const i = e.target; if (i.id !== 'faimg') return; const r = i.getBoundingClientRect(), x = Math.min(.999, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(.999, Math.max(0, (e.clientY - r.top) / r.height)), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0);
+  const n = Math.max(3, Math.round(c.width / 60)), a = Math.max(0, Math.round(x * c.width - n / 2)), b = Math.max(0, Math.round(y * c.height - n / 2)), p = g.getImageData(a, b, Math.min(n, c.width - a), Math.min(n, c.height - b)).data, s = [[], [], []]; for (let j = 0; j < p.length; j += 4) { s[0].push(p[j]); s[1].push(p[j + 1]); s[2].push(p[j + 2]); } // Median statt Mittel: Falten und Nähte stören weniger
+  V.fat = { x, y, h: '#' + s.map((l) => zweiHex(l.sort((q, w) => q - w)[l.length >> 1])).join('') }; buzz(); zeig();
+});
+const zweiHex = (n) => n.toString(16).padStart(2, '0');
+AKT.fagross = (z) => { const [a, i] = z.split('~'), [n, h] = S.farben[a][+i], d = document.createElement('button'); d.id = 'fav'; d.style.cssText = `background:${h};color:${faHell(h) ? '#1c1a18' : '#fff'}`; d.setAttribute('aria-label', n + ', schließen'); d.innerHTML = `<b>${esc(n)}</b><span>${esc(h)}</span><span>Halt es neben den Stoff. Antippen schließt.</span>`; d.onclick = () => d.remove(); document.body.append(d); d.focus(); };
+const farbKachel = () => kachel('farben', 'farben', 'Meine Farben', 'pinsel', `<span class="wort faw">${esc(faDa() ? S.farben.t : 'Skala')}</span>`, faDa() ? 'Passt der Pulli?' : 'Noch leer', faDa() ? `<span class="faz">${S.farben.gut.slice(0, 5).map((x) => `<i style="--f:${x[1]}"></i>`).join('')}</span>` : '');
