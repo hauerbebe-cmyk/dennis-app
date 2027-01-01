@@ -108,7 +108,7 @@ const IART = [['kauf', 'Kaufen'], ['geschenk', 'Geschenke'], ['idee', 'Ideen']],
 const fotoTeil = (p, x) => `<section class="karte">${x.foto && fotoUrl(x.foto) ? `<img class="foto" style="margin:0 0 14px" src="${fotoUrl(x.foto)}" alt="Foto">` : ''}<label class="breit fl">${x.foto ? 'Anderes Foto' : 'Foto dazu'}${lade(p)}</label></section>`;
 
 Object.assign(AKT, {
-  um(z) { const [l, id, f] = z.split('.'), x = ob(l, id); x[f] = !x[f]; buzz(); gespeichert(); },
+  um(z) { const [l, id, f] = z.split('.'), x = ob(l, id); x[f] = !x[f]; if (l === 'alben' && f === 'hab' && x.hab) x.will = false; buzz(); gespeichert(); },
   sw(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), x = ob(l, id), w = z.slice(i + 1), n = f === 'st' || f === 'km' ? +w : w; x[f] = f === 'st' && x[f] === n ? 0 : n; if ($('o' + f)) $('o' + f).value = String(x[f]).replace('.', ','); buzz(); gespeichert(); },
   swd(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), v = z.slice(i + 1), x = ob(l, id); if (v) x[f] = v; else delete x[f]; const e = $('od'); if (e && f === 'd') e.value = v; gespeichert(); },
   ideeart(a) { V.idee = a; neu(); }, gfweg(id) { const i = S.gfuer.findIndex((x) => x.id === id), a = S.gfuer.splice(i, 1)[0]; buzz(); gespeichert(); sag(a.t + ' ist raus', () => S.gfuer.splice(i, 0, a)); }, ideeweg(id) { weg('ideen', id); },

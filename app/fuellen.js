@@ -2,7 +2,8 @@
 'use strict';
 const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Platten', 'platte', 'orange', 'platten/hab', () => S.alben.filter((x) => x.hab).length, 'Welche hast du? Künstler und Album reicht'],
-  ['Alben, die du hören willst', 'kopfh', 'mint', 'platten/will', () => S.alben.filter((x) => x.will).length, 'Deine Wunschliste'],
+  ['Alben, die du haben willst', 'tasche', 'lila', 'platten/will', () => S.alben.filter((x) => x.will).length, 'Deine Wunschliste'],
+  ['Alben, die du anhören willst', 'kopfh', 'mint', 'platten/hoer', () => S.alben.filter((x) => x.hoer).length, 'Tipps, Neues, Klassiker'],
   ['Konzerte mit Ticket', 'ticket', 'orange', 'musik', () => S.konzerte.filter((x) => x.s === 'geh' && (!x.k || x.k >= heuteK())).length, 'Band, Datum, Halle'],
   ['Konzerte, vielleicht', 'ticket', 'blau', 'musik', () => S.konzerte.filter((x) => x.s === 'maybe').length, 'Wo du noch überlegst'],
   ['Bücher im Regal', 'buecher', 'lila', 'regal/hab', () => S.buecher.filter((x) => x.hab).length, 'Autor und Titel, oder ein Foto vom Regal'],
@@ -39,7 +40,7 @@ const rKonzert = (s) => (z) => { const p = rTeile(z), i = p.findIndex((q, n) => 
 const rOrt = (s) => (z) => { const [t, v = '', ...n] = rTeile(z); return { l: S.orte, x: ORT(t, { v, s, n: n.join(', ') }), da: (y) => rGleich(y.t, t) }; }, rIdee = (art, fw) => (z) => { const m = art === 'geschenk' && z.match(/^([^:]{2,30}):\s*(.+)$/), e = z.match(wEuro), t = wGross((m ? m[2] : z).replace(wEuro, '').replace(/[,\s]+$/, '').trim()), x = { ...IDEE(art, t), w: m ? wGross(m[1]) : fw || '', pr: e ? zahlAus(e[1]) : '' }; return { l: S.ideen, x, da: (y) => y.art === art && rGleich(y.t, t) && rGleich(y.w, x.w) }; };
 const rListe = (id, g) => (z) => { const L = S.listen.find((x) => x.id === id); return L ? { l: L.p, x: { id: neuId('e') + kurz(z), t: z, done: false, n: '', li: '', ...(g ? { g } : {}) }, da: (y) => rGleich(y.t, z) } : null; };
 const REIN = [
-  [['platten', 'meine platten', 'alben'], 'Platten', rAlbum({ hab: true })], [['will ich horen', 'platten wunschliste', 'alben wunschliste'], 'Will ich hören', rAlbum({ will: true })],
+  [['platten', 'meine platten', 'alben'], 'Platten', rAlbum({ hab: true })], [['will ich haben', 'platten wunschliste', 'alben wunschliste'], 'Will ich haben', rAlbum({ will: true })], [['will ich anhoren', 'will ich horen'], 'Will ich anhören', rAlbum({ hoer: true })],
   [['konzerte', 'konzerte mit ticket'], 'Konzerte', rKonzert('geh')], [['konzerte vielleicht', 'vielleicht'], 'Konzerte, vielleicht', rKonzert('maybe')], [['da war ich', 'konzerte gewesen', 'gewesen'], 'Da war ich', rKonzert('geh')],
   [['bucher', 'bucher im regal', 'regal'], 'Bücher', rBuch({ hab: true })], [['gelesen'], 'Gelesen', rBuch({ s: 'gelesen' })], [['lese ich', 'lese gerade'], 'Lese ich gerade', rBuch({ s: 'lese', hab: true })], [['will ich lesen', 'leseliste'], 'Will ich lesen', rBuch({ s: 'will' })],
   [['kochbucher'], 'Kochbücher', (z) => ({ l: S.kochen.buch, x: z, da: (y) => rGleich(y, z) })], [['rezepte'], 'Rezepte', (z) => { const li = linkIn(z), t = z.replace(li, '').replace(/[,\s]+$/, '').trim() || quelle(li); return { l: S.rezepte, x: REZEPT(t, li), da: (y) => li ? y.li === li : rGleich(y.t, t) }; }],
