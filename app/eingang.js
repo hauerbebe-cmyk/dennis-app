@@ -46,7 +46,7 @@ let eLauf = false;
 async function eHol(zeilen) {
   if (eLauf || !zeilen.length || !sp || sp.status !== 'ok') return; eLauf = true; let n = 0; const fertig = [];
   try {
-    for (const z of zeilen.slice().sort((a, b) => a.am < b.am ? -1 : 1)) { let p; try { p = JSON.parse(z.inhalt); } catch (e) { console.warn('Eingang unlesbar', z.id); continue; } if (!(p.claude >= 1 && p.claude <= 6) || !p.id) continue; /* höhere Zahl: braucht eine neuere App, bleibt liegen */ if (!S.eing.some((q) => q.id === eText(p.id, 80))) n += await eTu(p, z.am); fertig.push(z.id); }
+    for (const z of zeilen.slice().sort((a, b) => a.am < b.am ? -1 : 1)) { let p; try { p = JSON.parse(z.inhalt); } catch (e) { console.warn('Eingang unlesbar', z.id); continue; } if (!(p.claude >= 1 && p.claude <= 7) || !p.id) continue; /* höhere Zahl: braucht eine neuere App, bleibt liegen */ if (!S.eing.some((q) => q.id === eText(p.id, 80))) n += await eTu(p, z.am); fertig.push(z.id); }
     if (n) { gespeichert(); sag(n === 1 ? 'Claude hat dir was reingelegt' : `Claude hat dir ${n} Sachen reingelegt`); } else if (fertig.length) merke();
     for (let i = 0; i < 40 && fertig.length; i++) { await new Promise((f) => setTimeout(f, 1500)); if (sp.status !== 'ok' || sp.offen(S)) continue; const { error } = await sb.from('geteilt').delete().in('id', fertig).then((x) => x, (e) => ({ error: e })); if (error) console.warn('Eingang', error); break; } // erst löschen, wenn alles gesichert ist
   } finally { eLauf = false; }
