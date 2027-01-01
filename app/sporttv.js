@@ -1,7 +1,7 @@
-/* Sport im TV: was live läuft, im Free-TV, bei WOW, DAZN und MagentaSport. Die Liste macht tv.py im Köln Konzert Tracker (tv.json), dreimal am Tag.
+/* Sport im TV: was live läuft, im Free-TV, bei WOW, DAZN, MagentaSport und Prime Video. Die Liste macht tv.py im Köln Konzert Tracker (tv.json), dreimal am Tag.
    Filter je Gerät: tvanb (Anbieter), tvart (Sportarten), tvklein (kleine Ligen zeigen). Ein Sporttag geht bis 5 Uhr früh. */
 'use strict';
-const TVA = { frei: ['Free-TV', '#3F6E5A'], wow: ['WOW', '#6A4A86'], dazn: ['DAZN', '#2C3440'], magenta: ['Magenta', '#B01562'] };
+const TVA = { frei: ['Free-TV', '#3F6E5A'], wow: ['WOW', '#6A4A86'], dazn: ['DAZN', '#2C3440'], magenta: ['Magenta', '#B01562'], prime: ['Prime', '#1F6F9E'] };
 const TVS = { fussball: 'Fußball', eishockey: 'Eishockey', basketball: 'Basketball', handball: 'Handball', football: 'Football', tennis: 'Tennis', darts: 'Darts', wintersport: 'Wintersport', radsport: 'Radsport', motorsport: 'Motorsport', golf: 'Golf', snooker: 'Snooker', volleyball: 'Volleyball', hockey: 'Hockey', baseball: 'Baseball', rugby: 'Rugby', kampfsport: 'Kampfsport', leichtathletik: 'Leichtathletik', pferdesport: 'Pferdesport', sonst: 'Sonstiges' };
 const Tv = { l: [], stand: '', aus: [], zeit: 0, an: false, fehler: 0,
   async hol() {
@@ -12,7 +12,7 @@ const Tv = { l: [], stand: '', aus: [], zeit: 0, an: false, fehler: 0,
     } catch (e) { console.warn('Sport im TV', e); this.fehler = Date.now(); }
     this.an = false; hinter();
   },
-  lies(d) { this.l = (d.sport || []).filter((x) => x && x.id && x.ts && Array.isArray(x.c) && x.c.length).map((x) => { const m = x.t.match(/^(.+), (\d+\. Spieltag|Week \d+[^,]*)$/); return m ? { ...x, t: m[1], sp: m[2] } : x; }).map((x) => ({ ...x, tag: dk(new Date((x.ts - 5 * 3600) * 1000)) })); this.stand = d.stand || ''; this.aus = d.probleme || []; }
+  lies(d) { this.l = (d.sport || []).filter((x) => x && x.id && x.ts && Array.isArray(x.c)).map((x) => ({ ...x, c: x.c.filter((c) => TVA[c[1]]) })).filter((x) => x.c.length).map((x) => { const m = x.t.match(/^(.+), (\d+\. Spieltag|Week \d+[^,]*)$/); return m ? { ...x, t: m[1], sp: m[2] } : x; }).map((x) => ({ ...x, tag: dk(new Date((x.ts - 5 * 3600) * 1000)) })); this.stand = d.stand || ''; this.aus = d.probleme || []; }
 };
 const tvAnb = () => (geraet('tvanb') || []).filter((a) => TVA[a]), tvArt = () => (geraet('tvart') || []).filter((a) => TVS[a]), tvHeute = () => dk(new Date(Date.now() - 5 * 36e5));
 /* ohne Endzeit rechnen wir mit zweieinhalb Stunden */
@@ -20,7 +20,7 @@ const tvEnde = (x) => { if (!x.e) return x.ts + 9000; const m = (zlMin(x.e) - zl
 const tvAnbieter = (x) => [...new Set(x.c.map((c) => c[1]))], tvGrund = (x) => { const a = tvAnb(); return (!a.length || tvAnbieter(x).some((q) => a.includes(q))) && (!x.n || !!geraet('tvklein')); }, tvPasst = (x) => { const s = tvArt(); return tvGrund(x) && (!s.length || s.includes(x.s)); };
 /* deine Vereine, auch wenn der Sender sie etwas anders schreibt; zweite Mannschaften, Jugend und Frauen zählen nicht */
 const TVV = [['fck', /kaiserslautern/i], ['koe', /\b1\. ?fc k(ö|oe)ln\b/i], ['vik', /viktoria k(ö|oe)ln/i], ['for', /fortuna k(ö|oe)ln/i], ['kec', /k(ö|oe)lner haie/i], ['rsk', /rheinstars/i]], tvVerein = (x) => { if (/\bU\d\d\b|\bII\b|frauen/i.test(x.t + ' ' + x.w)) return ''; const v = TVV.find((q) => q[1].test(x.t)); return v ? v[0] : ''; };
-const tvMarken = (x) => `<span class="tvm">${[...new Map(x.c.map(([n, a]) => [a === 'wow' ? 'WOW' : a === 'magenta' && !/digital/i.test(n) ? 'Magenta' : n, a]))].slice(0, 4).map(([n, a]) => `<i style="--f:${TVA[a][1]}">${esc(n)}</i>`).join('')}</span>`;
+const tvMarken = (x) => `<span class="tvm">${[...new Map(x.c.map(([n, a]) => [a === 'wow' ? 'WOW' : a === 'prime' ? 'Prime' : a === 'magenta' && !/digital/i.test(n) ? 'Magenta' : n, a]))].slice(0, 4).map(([n, a]) => `<i style="--f:${TVA[a][1]}">${esc(n)}</i>`).join('')}</span>`;
 /* Sky zeigt dasselbe oft auf drei Kanälen, zwei reichen in der Liste */
 const tvSender = (x, n) => { const l = x.c.map((c) => c[0]); return l.length > n ? `${l.slice(0, n).join(', ')} und ${l.length - n} mehr` : l.join(', '); };
 const tvZeile = (x) => { const v = tvVerein(x); return `<button class="zl tvz ${tvVorbei(x) ? 'vorbei' : ''}" data-a="auf:sendung/${esc(x.id)}"><span class="tvu"><b>${esc(x.z)}</b>${tvLaeuft(x) ? '<i>läuft</i>' : ''}</span><span class="zt"><b>${v ? slMarke(v) + ' ' : ''}${esc(x.t)}</b><span class="s">${esc([x.w && x.w !== x.t ? x.w : TVS[x.s], x.sp].filter(Boolean).join(', '))}</span>${tvMarken(x)}</span></button>`; };
@@ -34,7 +34,7 @@ SICHT.sporttv = () => {
 ${k === h && mein.length ? kopf('Deine Vereine') + `<section class="karte dicht">${mein.map((x) => tvZeile(x).replace('<span class="tvu"><b>' + x.z, `<span class="tvu"><b>${x.tag === h ? '' : `<em>${wpKurz(x.tag)}</em>`}${x.z}`)).join('')}</section>` : ''}
 ${block.map(([n, v, b]) => { const q = zeig_.filter((x) => hz(x) >= v && hz(x) < b); return q.length ? kopf(n) + `<section class="karte dicht">${q.map(tvZeile).join('')}</section>` : ''; }).join('') || `<section class="karte s">${l.length ? 'Für heute ist alles gelaufen.' : 'Mit diesen Filtern läuft da nichts.'}</section>`}
 ${weg_ && !V.tvalt ? `<button class="breit" data-a="tvalt">${mz(weg_, 'Eine gelaufene', 'gelaufene')} zeigen</button>` : ''}${klein ? `<section class="karte dicht"><div class="zl"><span class="zt"><b>Kleine Ligen zeigen</b><span class="s">${mz(klein, 'Eine Übertragung', 'Übertragungen')} an dem Tag, zum Beispiel College-Basketball</span></span>${kreis('tvklein', !!geraet('tvklein'), 'Kleine Ligen zeigen')}</div></section>` : ''}` : `<section class="karte s">${Tv.fehler ? 'Das Programm lädt gerade nicht. Versuch’s gleich nochmal.' : 'Hole das Programm …'}</section>`}
-<div class="fuss">${Tv.aus.length ? esc(Tv.aus.join(', ')) + ': Stand kann älter sein. ' : ''}${Tv.stand ? `Stand ${datum(dk(new Date(Tv.stand)))}, ${uhr(Tv.stand)}. ` : ''}Nur live, ohne Gewähr. Daten von MagentaTV, <a href="https://www.magentasport.de/programm">MagentaSport</a> und <a href="https://tvheute.at/dazn-programm/heute-im-tv">tvheute.at</a></div>`);
+<div class="fuss">${Tv.aus.length ? esc(Tv.aus.join(', ')) + ': Stand kann älter sein. ' : ''}${Tv.stand ? `Stand ${datum(dk(new Date(Tv.stand)))}, ${uhr(Tv.stand)}. ` : ''}Nur live, ohne Gewähr. Bei DAZN ohne Extra-Pässe wie NHL.TV. Daten von MagentaTV, Amazon, ran, <a href="https://www.magentasport.de/programm">MagentaSport</a> und <a href="https://tvheute.at/dazn-programm/heute-im-tv">tvheute.at</a></div>`);
 };
 SICHT.sendung = (id) => {
   const x = Tv.l.find((q) => q.id === id); if (!x) { Tv.hol(); return bseite('spiele', 'Sport im TV', '<section class="karte s">Die Übertragung finde ich gerade nicht mehr.</section>'); } const t = alle().find((q) => q.x.tv === id && !q.x.done), v = tvVerein(x), sp = v && Sl.l.find((q) => q.k === x.k && q.v.includes(v));
