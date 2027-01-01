@@ -35,12 +35,12 @@ const kEintrag = (e) => `<section class="karte klog"><div class="zw"><b>${esc(e.
 
 Object.assign(SICHT, {
   kochen() {
-    const m = kM(), i = kNun(), offen = m.g.find((g) => !g.done), gew = kGew(m), v = S.kochen.v.gew;
+    const m = kM(), i = kNun(), offen = m.g.find((g) => !g.done), v = S.kochen.v.gew;
     return seite('Kochen', `<section class="karte jetzt"><div class="k">${heuteK() < '2027-01-04' ? 'Ab 4. Januar' : KMON[i]}</div><h2>${esc(m.n)}</h2><div class="s">${esc(m.t)}</div>${offen ? `<p>Als Nächstes: ${esc(offen.t)}</p><div class="kn"><button class="ja" data-a="auf:gericht/${offen.id}">Zum Gericht</button></div>` : `${m.g.length ? '<p>Alles gekocht. Lust auf noch eins?</p>' : ''}<div class="kn"><button class="ja" data-a="auf:kideen/${m.id}">Gerichte aussuchen</button></div>`}</section>
 ${S.rezepte.length ? `<button class="karte jetzt gsk" data-a="auf:kochheute"><span class="zt"><b>Was koch ich heute?</b><span class="s">Drei Vorschläge aus deinen Rezepten</span></span>${I('weiter', 22)}</button>` : ''}
 ${kopf('Deine Gerichte', m.g.length ? `<span class="s">${kStand(m)}</span>` : '')}<section class="karte dicht">${kGerichte(m)}</section>${kWahl(m)}
 <button class="karte jetzt gsk" data-a="auf:geschmack"><span class="zt"><b>Geschmacksthesaurus</b><span class="s">Was passt zu Kürbis? ${Object.keys(AROMA).length} Zutaten zum Kombinieren</span></span>${I('weiter', 22)}</button>
-${gew.length ? kopf('Diesen Monat probieren') + `<section class="karte dicht">${gew.map((x) => `<div class="zl"><span class="zt ${x.p ? 'durch' : ''}"><b>${esc(x.t)}</b></span>${kreis('kprob:' + x.id, x.p, x.t + ' probiert')}</div>`).join('')}<div class="zl s">${gew.some((x) => x.g !== 'Kräuter') ? 'Gewürze mit etwas Reis testen: roh, trocken geröstet, in Öl erhitzt.' : 'Pur riechen und probieren, dann roh und mitgekocht vergleichen.'}</div></section>` : ''}
+${rzWunsch()}
 ${kopf('Alles rund ums Kochen')}<section class="karte dicht">${zeile('auf:rezepte', 'besteck', 'gelb', 'Meine Rezepte', S.rezepte.length ? mz(S.rezepte.length, 'Ein Rezept', 'Rezepte') : 'Speicher dir, was du findest')}${zeile('auf:kjahr', 'kalender', 'blau', 'Jahresplan', 'Zwölf Küchen, eine pro Monat')}${zeile('auf:kvorrat/gew', 'apfel', 'mint', 'Gewürze und Kräuter', `${v.filter((x) => x.da).length} von ${v.length} da`)}${zeile('auf:kbuch', 'buecher', 'blau', 'Kochbücher', `${S.kochen.buch.length} ${S.kochen.buch.length === 1 ? 'Buch' : 'Bücher'}`)}</section>`);
   },
   kjahr() { const n = kNun(); return seite('Jahresplan', S.kochen.m.map((m, i) => `<section class="karte tagz km ${i === n ? 'nun' : ''}"><div><b>${i + 1}</b><span class="s">${KMON[i].slice(0, 3)}</span></div><button class="zt tipp-an" data-a="auf:kmonat/${m.id}"><b>${esc(m.n)}</b><span class="s">${esc(m.t)}</span><span class="s">${kStand(m)}</span></button>${i > n && i < 11 ? `<button class="rund klein" data-a="khoch:${i}" ${i - 1 < n ? 'disabled' : ''} aria-label="${esc(m.n)} einen Monat früher">↑</button>` : ''}</section>`).join(''), 'Mit dem Pfeil tauschst du eine Küche mit dem Monat davor.'); },
@@ -75,7 +75,6 @@ Object.assign(HAK, {
     if (j >= 0) { const g = m.g.splice(j, 1)[0]; gespeichert(); sag(x.t + ' ist wieder raus', () => m.g.splice(j, 0, g)); return; } const g = { id: neuId('g'), i: x.t, t: x.t, s: x.s, n: '', done: false }; m.g.push(g); gespeichert(); sag('Ausgesucht: ' + x.t, () => { m.g = m.g.filter((q) => q !== g); });
   },
   gericht(id) { const { g } = kGericht(id), alt = g.k; g.done = !g.done; if (g.done) g.k = heuteK(); else delete g.k; buzz(); gespeichert(); sag(g.done ? 'Gekocht' : 'Wieder offen', () => { g.done = !g.done; if (alt) g.k = alt; else delete g.k; }); },
-  kprob(id) { const x = S.kochen.v.gew.find((y) => y.id === id); if (x.p) delete x.p; else x.p = true; buzz(); gespeichert(); },
   kda(y) { const [a, id] = y.split('/'), x = S.kochen.v[a].find((z) => z.id === id); x.da = !x.da; buzz(); gespeichert(); sag(x.t + (x.da ? ' ist da' : ' fehlt'), () => { x.da = !x.da; }); }
 });
 Object.assign(FORM, {
