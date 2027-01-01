@@ -74,14 +74,15 @@ Object.assign(SICHT, {
   leben() {
     const r = rNaechstes(), p = heutePlan(), f = faellig().length, o = offen().length, m = summe('mir'), i = summe('ich'), bu = S.buecher.find((x) => x.s === 'lese'), ko = kNaechstes(), hp = S.habits.find((h) => h.id === 'platten'), co = S.alben.filter((x) => x.c).slice(0, 4), id = S.ideen.filter((x) => !x.done).length, [kc] = esSumme(heuteK()), hz = hobbyZeit(0), kg = kochNaechstes(), hw = S.habits.find((h) => h.id === 'lesen');
     return `<header class="titel zeil"><h1>Leben</h1><button class="rund still such1" data-a="finden" aria-label="Suche">${I('lupe', 26)}</button><button class="rund still" data-a="auf:einst" aria-label="Einstellungen">${I('regler', 26)}</button></header><div class="in">${wFeld()}${fueKarte()}<div class="board">
-${kachel('sport', 'sport', 'Sport', 'schuh', r ? tage(r.k) : 'Los', r ? `${tage(r.k) === 1 ? 'Tag' : 'Tage'} bis ${esc(r.t)}` : 'Trag dein nächstes Rennen ein', istTraining(p) ? `<span class="bm">Heute<b>${esc(p.title)}</b>${p.done ? 'geschafft' : esc(planText(p))}</span>` : '', 'gr')}
+${kachel('sport', 'sport', 'Sport', 'schuh', r ? tage(r.k) : 'Los', r ? `${tage(r.k) === 1 ? 'Tag' : 'Tage'} bis ${esc(r.t)}` : 'Trag dein nächstes Rennen ein')}
 ${kachel('todos', 'todos', 'ToDos', 'kreis', f || o, f ? `heute fällig, ${o} offen` : o ? 'offen' : 'Alles erledigt')}
 ${kachel('geld', 'geld', 'Finanzen', 'schwein', i ? euro(i) : m ? euro(m) : laAboSumme() ? euro(Math.round(laAboSumme())) : '0 €', i ? (m ? `zu zahlen, ${euro(m)} kriegst du` : 'musst du noch zahlen') : m ? 'kriegst du noch' : laAboSumme() ? 'im Monat für Abos' : 'Alles quitt')}
 ${fotoKachel('kochen', 'kochen', 'Kochen', 'topf', KOCHBILD, `<span class="wort">${esc(kM().n)}</span>`, kg ? esc(kg.t) : `Küche im ${KMON[kNun()]}`)}
 ${(bu && bu.c ? buchKachel(bu) : kachel)('lesen', 'lesen', 'Lesen', 'buecher', bu && bu.p ? Math.round((bu.seite || 0) / bu.p * 100) + ' %' : `<span class="wort">${bu ? 'Seite ' + (bu.seite || 0) : 'Regal'}</span>`, bu ? esc(bu.t) : hw && ok(hw, heuteK()) ? 'Heute schon gelesen' : 'Eine Seite reicht')}
-${kachel('musik', 'musik', 'Musik', 'platte', ko ? tage(ko.k) || 'Heute' : hp ? `${inWoche(hp, heuteK())} von ${hp.ziel}` : S.alben.filter((x) => x.hab).length, ko ? `${tage(ko.k) === 0 ? 'ist' : tage(ko.k) === 1 ? 'Tag bis' : 'Tage bis'} ${esc(ko.t)}` : 'Platten diese Woche', co.length ? `<span class="bc">${co.map((x) => cover(x, 'alben')).join('')}</span>` : '', 'gr')}
+${kachel('musik', 'musik', 'Musik', 'platte', ko ? tage(ko.k) || 'Heute' : hp ? `${inWoche(hp, heuteK())} von ${hp.ziel}` : S.alben.filter((x) => x.hab).length, ko ? `${tage(ko.k) === 0 ? 'ist' : tage(ko.k) === 1 ? 'Tag bis' : 'Tage bis'} ${esc(ko.t)}` : 'Platten diese Woche', co.length ? `<span class="bcov">${cover(co[0], 'alben')}</span>` : '')}
 ${spielKachel()}
-${kachel('fokus', 'fokus', 'Fokuszeit', 'baum', S.fokus.an ? '<span class="wort">Läuft</span>' : fokusSumme(0) ? dauer(fokusSumme(0)) : '<span class="wort">Handy weg</span>', S.fokus.an ? esc(S.fokus.an.t || 'Dranbleiben') : fokusSumme(0) ? 'diese Woche' : 'Fünf Minuten reichen', '', 'gr')}
+${tvKachel()}
+${kachel('fokus', 'fokus', 'Fokuszeit', 'baum', S.fokus.an ? '<span class="wort">Läuft</span>' : fokusSumme(0) ? dauer(fokusSumme(0)) : '<span class="wort">Handy weg</span>', S.fokus.an ? esc(S.fokus.an.t || 'Dranbleiben') : fokusSumme(0) ? 'diese Woche' : 'Fünf Minuten reichen')}
 ${merkKachel()}
 ${kachel('ideen', 'ideen', 'Ideen', 'birne', id || '', id ? 'gemerkt' : 'Wünsche und Geschenke')}
 ${fotoKachel('koeln', 'koeln', 'Köln', 'ort', weltBild('stadt'), S.orte.filter((x) => x.s === 'will').length || '<span class="wort">Los</span>', S.orte.some((x) => x.s === 'will') ? 'willst du noch hin' : 'Restaurants und mehr')}
@@ -91,7 +92,7 @@ ${kachel('essen', 'essen', 'Essen', 'apfel', komma(kc), `von ${komma(kcalZiel(he
 ${kachel('bahn', 'bahn', 'Bahn', 'bahn', `<span id="bahnk">${bahnKurz()}</span>`, 'ab Lövenich')}
 ${ticketKachel()}
 ${farbKachel()}
-${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche', '', 'gr')}
+${kachel('statistik', 'stat', 'Statistik', 'balken', habitWoche(), 'Habits geschafft diese Woche')}
 ${visionKachel()}</div><div class="board drei">${[['freunde', 'Freunde', 'herz'], ['stadt', 'Dein Köln', 'haus'], ['woche', 'Woche', 'kalender'], ['rueck/0', 'Rückblick', 'karten'], ['rad', 'Lebensrad', 'rad'], ['routinen', 'Routinen', 'sonne'], ['sichern', 'Sicherung', 'laptop'], ['rein', 'Einfügen', 'plus'], ['einst', 'Einstellungen', 'regler']].map(([a, n, q]) => `<button class="b flach" data-a="auf:${a}">${I(q, 26)}<span>${n}</span></button>`).join('')}</div></div>`;
   },
   // ---- Ideen

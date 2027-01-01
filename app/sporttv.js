@@ -49,3 +49,5 @@ Object.assign(AKT, {
   tverin(id) { const x = Tv.l.find((q) => q.id === id), e = { id: neuId('t'), t: 'Schauen: ' + x.t, done: false, d: x.k, z: x.z, er: 10, tv: id, n: 'Läuft auf ' + tvSender(x, 3), ...(x.e ? { mi: Math.round((tvEnde(x) - x.ts) / 60) } : {}) }; S.l.ged.unshift(e); buzz(); gespeichert(); sag(`Ich klingel um ${zlZeit((zlMin(x.z) + 1430) % 1440)} Uhr`, wraus(S.l.ged, e)); }
 });
 HAK.tvklein = () => { geraet('tvklein', !geraet('tvklein')); zeig(); };
+FB.tv = '#3D4F66';
+const tvKachel = () => { Tv.hol(); const l = Tv.l.filter((x) => x.tag === tvHeute() && tvPasst(x) && !tvVorbei(x)), n = l.filter(tvLaeuft).length; return kachel('sporttv', 'tv', 'Sport im TV', 'film', l.length || '<span class="wort">Programm</span>', l.length ? (n ? `heute noch, ${n} ${n === 1 ? 'läuft' : 'laufen'} gerade` : 'heute noch live') : 'Was läuft wo?'); };
