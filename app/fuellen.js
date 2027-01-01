@@ -56,7 +56,7 @@ const REIN = [
 ];
 /* liest den Text, legt noch nichts ab: [{ n: Überschrift, e: [{ z, w }] }] */
 function reinLies(text) {
-  const g = []; let a = null; text.split('\n').forEach((q) => { const roh = q.trim(), z = roh.replace(/^(?:\d{1,3}[.)]|[-*•–])\s+/, '').trim(); if (!z || /^```/.test(z)) return; const u = roh.match(/^#+\s*(.+?):?$/) || roh.match(/^([^:,]{3,40}):$/); if (u) { const f = fold(u[1]).trim(), r = REIN.find((x) => x[0].includes(f)); a = { n: r ? r[1] : u[1].trim(), r, e: [] }; g.push(a); return; } if (!a) { a = { n: 'Ohne Überschrift', r: null, frei: true, e: [] }; g.push(a); } a.e.push(z); }); return g.filter((x) => x.e.length);
+  const g = []; let a = null; text.split('\n').forEach((q) => { const roh = q.trim(), z = roh.replace(/^(?:\d{1,3}[.)]|[-*•–])\s+/, '').trim(); if (!z || /^```/.test(z)) return; const u = roh.match(/^#+\s*(.+?):?$/) || roh.match(/^([^:,]{3,40}):$/); if (u) { const f = fold(u[1]).trim(), k_ = u[1].match(/^kaufen\s*[:,–-]\s*(.+?):?$/i), r = k_ ? [[], 'Kaufen, ' + wGross(k_[1]), rIdee('kauf', wGross(k_[1]))] : REIN.find((x) => x[0].includes(f)); a = { n: r ? r[1] : u[1].trim(), r, e: [] }; g.push(a); return; } if (!a) { a = { n: 'Ohne Überschrift', r: null, frei: true, e: [] }; g.push(a); } a.e.push(z); }); return g.filter((x) => x.e.length);
 }
 /* legt alles ab, überspringt Doppelte; liefert, wie viele neu sind und wie man es zurücknimmt */
 function reinTu(g) {
