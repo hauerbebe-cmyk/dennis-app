@@ -48,7 +48,9 @@ function umzug() {
   /* 8: Kreatin und Magnesium werden ein Habit; geschafft ist ein Tag, an dem beides drin war. Die alten pausieren und behalten ihren Verlauf */
   if (S.mig < 8) { const a = da('kreatin'), b = da('magnesium'); if (a && b && !a.aus && !b.aus && !da('krema')) { const log = {}; Object.keys(a.log).forEach((d) => { if (ok(a, d) && ok(b, d)) log[d] = 1; }); S.habits.splice(S.habits.indexOf(a), 0, { ...HB('krema', 'Kreatin und Magnesium', 'Beides zusammen nehmen', a.part, a.ic, a.col, a.ziel), log, ...(a.seit ? { seit: a.seit } : {}) }); a.aus = b.aus = true; S.routines.forEach((r) => { const i = r.steps.findIndex((x) => x.h === 'kreatin' || x.h === 'magnesium'); if (i < 0) return; if (r.steps.some((x) => x.h === 'kreatin')) { const x = r.steps.find((q) => q.h === 'kreatin'); x.h = 'krema'; x.t = 'Kreatin und Magnesium'; } r.steps = r.steps.filter((x) => x.h !== 'magnesium'); }); if (!S.routines.some((r) => r.steps.some((x) => x.h === 'krema'))) { const r = S.routines.find((q) => q.id === 'morgen'); if (r) r.steps.unshift({ t: 'Kreatin und Magnesium', m: 1, h: 'krema', done: false }); } } }
   // 9: bei den Brettspielen heißt „Will ich“ jetzt „Hätte ich gern“
-  if (S.mig < 9) { const L = laListe('brett'); if (L) { const n = (g) => g === 'Will ich' ? 'Hätte ich gern' : g; L.gr = [...new Set([...(L.gr || []).map(n), 'Haben wir', 'Hätte ich gern'])]; L.p.forEach((x) => { if (x.g) x.g = n(x.g); }); } }
+  if (S.mig < 9) { const L = laListe('brett'); if (L) { const n = (g) => g === 'Will ich' ? 'Hätte ich gern' : g; L.gr = [...new Set([...(L.gr || []).map(n), 'Haben wir', 'Hätte ich gern'])]; L.p.forEach((x) => { if (x.g) x.g = n(x.g); }); }
+    // und zwei neue Listen, falls es sie nicht schon gibt
+    [{ id: 'videospiele', n: 'Videospiele', ic: 'spiel', col: 'lila', gr: ['Spiele ich gerade', 'Will ich spielen', 'Hätte ich gern'], f: 'Durchgespielt', st: true }, { id: 'shopping', n: 'Shopping', ic: 'tasche', col: 'mint', gr: [], f: 'Gekauft', st: true }].forEach((x) => { if (!S.listen.some((q) => q.id === x.id || fold(q.n).trim() === fold(x.n))) S.listen.push({ ...x, p: [] }); }); }
   S.mig = 9; merke(); verknuepfe();
 }
 
