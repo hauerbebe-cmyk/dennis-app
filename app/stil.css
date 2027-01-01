@@ -192,3 +192,4 @@ details.karte>summary{padding:9px 0;margin:-9px 0}
 .board:not(.drei){grid-auto-rows:1fr}.board:not(.drei) .b{min-height:172px}.b .bm{width:auto}.b.vis.vk .bz,.b.vis.vk .bz .wort{font-size:20px;line-height:1.2}.vk .bz .wort{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .board:not(.drei) .vis img+.bk{padding-bottom:14px}.board:not(.drei) .vis img~.bz{padding-top:22px}.vk .bz .wort{hyphens:auto;overflow-wrap:break-word}.bk svg{flex:none}.board .bcov{width:54px;top:14px}.board .bcov .cov{width:54px}
 @media(max-width:350px){.board .bcov,.board .bm{display:none}}
+.chips.eng.vf.tva{display:flex;flex-wrap:nowrap;gap:5px}.chips.eng.vf.tva button{flex:1 1 auto;min-width:0;padding-left:5px;padding-right:5px;font-size:14px;text-align:center;justify-content:center}@media(max-width:350px){.chips.eng.vf.tva{gap:4px}.chips.eng.vf.tva button{font-size:12.5px;padding-left:3px;padding-right:3px}}
