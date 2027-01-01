@@ -47,7 +47,9 @@ function umzug() {
   if (S.mig < 7) { packUm(); /* „Irgendwann mal“ gibt es nicht mehr, was dort stand, wird eine Idee */ S.ideen.forEach((x) => { if (x.art === 'traum') x.art = 'idee'; }); }
   /* 8: Kreatin und Magnesium werden ein Habit; geschafft ist ein Tag, an dem beides drin war. Die alten pausieren und behalten ihren Verlauf */
   if (S.mig < 8) { const a = da('kreatin'), b = da('magnesium'); if (a && b && !a.aus && !b.aus && !da('krema')) { const log = {}; Object.keys(a.log).forEach((d) => { if (ok(a, d) && ok(b, d)) log[d] = 1; }); S.habits.splice(S.habits.indexOf(a), 0, { ...HB('krema', 'Kreatin und Magnesium', 'Beides zusammen nehmen', a.part, a.ic, a.col, a.ziel), log, ...(a.seit ? { seit: a.seit } : {}) }); a.aus = b.aus = true; S.routines.forEach((r) => { const i = r.steps.findIndex((x) => x.h === 'kreatin' || x.h === 'magnesium'); if (i < 0) return; if (r.steps.some((x) => x.h === 'kreatin')) { const x = r.steps.find((q) => q.h === 'kreatin'); x.h = 'krema'; x.t = 'Kreatin und Magnesium'; } r.steps = r.steps.filter((x) => x.h !== 'magnesium'); }); if (!S.routines.some((r) => r.steps.some((x) => x.h === 'krema'))) { const r = S.routines.find((q) => q.id === 'morgen'); if (r) r.steps.unshift({ t: 'Kreatin und Magnesium', m: 1, h: 'krema', done: false }); } } }
-  S.mig = 8; merke(); verknuepfe();
+  // 9: bei den Brettspielen heißt „Will ich“ jetzt „Hätte ich gern“
+  if (S.mig < 9) { const L = laListe('brett'); if (L) { const n = (g) => g === 'Will ich' ? 'Hätte ich gern' : g; L.gr = [...new Set([...(L.gr || []).map(n), 'Haben wir', 'Hätte ich gern'])]; L.p.forEach((x) => { if (x.g) x.g = n(x.g); }); } }
+  S.mig = 9; merke(); verknuepfe();
 }
 
 /* kurze, immer gleiche Kennung aus einem Text */
@@ -111,7 +113,7 @@ const IART = [['kauf', 'Kaufen'], ['geschenk', 'Geschenke'], ['idee', 'Ideen']],
 const fotoTeil = (p, x) => `<section class="karte">${x.foto && fotoUrl(x.foto) ? `<img class="foto" style="margin:0 0 14px" src="${fotoUrl(x.foto)}" alt="Foto">` : ''}<label class="breit fl">${x.foto ? 'Anderes Foto' : 'Foto dazu'}${lade(p)}</label></section>`;
 
 Object.assign(AKT, {
-  um(z) { const [l, id, f] = z.split('.'), x = ob(l, id); x[f] = !x[f]; if (l === 'alben' && f === 'hab' && x.hab) x.will = false; buzz(); gespeichert(); },
+  um(z) { const [l, id, f] = z.split('.'), x = ob(l, id); x[f] = !x[f]; if (l === 'alben' && f === 'hab' && x.hab) x.will = false; if (l === 'buecher' && f === 'hab' && x.hab) x.wunsch = false; buzz(); gespeichert(); },
   sw(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), x = ob(l, id), w = z.slice(i + 1), n = f === 'st' || f === 'km' ? +w : w; x[f] = f === 'st' && x[f] === n ? 0 : n; if ($('o' + f)) $('o' + f).value = String(x[f]).replace('.', ','); buzz(); gespeichert(); },
   swd(z) { const i = z.indexOf(':'), [l, id, f] = z.slice(0, i).split('.'), v = z.slice(i + 1), x = ob(l, id); if (v) x[f] = v; else delete x[f]; const e = $('od'); if (e && f === 'd') e.value = v; gespeichert(); },
   ideeart(a) { V.idee = a; neu(); }, gfweg(id) { const i = S.gfuer.findIndex((x) => x.id === id), a = S.gfuer.splice(i, 1)[0]; buzz(); gespeichert(); sag(a.t + ' ist raus', () => S.gfuer.splice(i, 0, a)); }, ideeweg(id) { weg('ideen', id); },
