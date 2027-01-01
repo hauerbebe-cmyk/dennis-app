@@ -18,9 +18,10 @@ self.addEventListener('fetch', (e) => {
   if (pfad.startsWith('app/') || /^(config\.js|manifest\.json|icon-)/.test(pfad)) e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
 });
 self.addEventListener('push', (e) => e.waitUntil((async () => {
-  let n = null;
-  try { // der Text kommt direkt aus der eigenen Datenbank
-    const a = await self.registration.pushManager.getSubscription(), C = self.DENNIS_CONFIG || {}, st = new AbortController(), t = setTimeout(() => st.abort(), 8000);
+  if (e.notification) return; // steckt schon alles drin, das iPhone zeigt sie selbst (update_9.sql)
+  let n = null; try { const d = e.data && e.data.json(), m = d && d.notification; if (m && m.title) n = { titel: m.title, inhalt: m.body || '', ziel: m.navigate || './' }; } catch (x) {}
+  if (!n) try { // ohne Text: aus der eigenen Datenbank holen
+    const a = await self.registration.pushManager.getSubscription(), C = self.DENNIS_CONFIG || {}, st = new AbortController(), t = setTimeout(() => st.abort(), 5000);
     const r = await fetch(C.supabaseUrl + '/rest/v1/rpc/erinner_holen', { method: 'POST', signal: st.signal, headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey }, body: JSON.stringify({ adresse: a.endpoint }) }); clearTimeout(t); if (r.ok) n = await r.json();
   } catch (x) {}
   await self.registration.showNotification(n && n.titel || 'Schau kurz rein', { body: n ? n.inhalt : 'In deinem Köln ist noch was offen.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'dennis', renotify: true, data: { ziel: n && n.ziel || './' } });
