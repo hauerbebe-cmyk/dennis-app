@@ -4,7 +4,6 @@
 const MERK = (x) => ({ id: neuId('m') + Math.random().toString(36).slice(2, 6), t: '', li: '', n: '', k: heuteK(), ...x });
 const merkVon = (x) => [x.li ? quelle(x.li) : x.foto ? 'Bild' : 'Notiz', x.k ? datum(x.k) : ''].filter(Boolean).join(', ');
 const merkBild = (x) => { const u = x.foto && fotoUrl(x.foto); return u ? `<img src="${u}" alt="" loading="lazy">` : `<span class="rl" style="--f:${COL[/insta/i.test(x.li) ? 'lila' : /tiktok|youtu/i.test(x.li) ? 'rot' : x.li ? 'blau' : 'gelb']}">${I(/insta|tiktok|youtu/i.test(x.li) ? 'film' : x.li ? 'merk' : 'stift', 40)}</span>`; };
-const merkKachel = () => { const l = S.merk, b = l.find((x) => x.foto && fotoUrl(x.foto)); return fotoKachel('merk', 'merk', 'Merkliste', 'merk', b ? fotoUrl(b.foto) : '', l.length || '<span class="wort">Los</span>', l.length ? 'Sachen für später' : 'Gesehen und gemerkt'); };
 /* neuer Eintrag aus einem Text mit oder ohne Link */
 function merkNeu(x) { const e = MERK(x); S.merk.unshift(e); buzz(); gespeichert(); sag('Steht auf der Merkliste', () => { S.merk.splice(S.merk.indexOf(e), 1); }); return e; }
 const merkText = (t) => { const li = linkIn(t), z = t.replace(li, '').trim().split('\n').map((q) => q.trim()).filter(Boolean); return { li, t: (z[0] || '').slice(0, 90), n: z.slice(z[0] && z[0].length > 90 ? 0 : 1).join('\n') }; };

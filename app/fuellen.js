@@ -4,8 +4,8 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
   ['Platten', 'platte', 'orange', 'platten/hab', () => S.alben.filter((x) => x.hab).length, 'Welche hast du? Künstler und Album reicht'],
   ['Alben, die du haben willst', 'tasche', 'lila', 'platten/will', () => S.alben.filter((x) => x.will).length, 'Deine Wunschliste'],
   ['Alben, die du anhören willst', 'kopfh', 'mint', 'platten/hoer', () => S.alben.filter((x) => x.hoer).length, 'Tipps, Neues, Klassiker'],
-  ['Konzerte mit Ticket', 'ticket', 'orange', 'musik', () => S.konzerte.filter((x) => x.s === 'geh' && (!x.k || x.k >= heuteK())).length, 'Band, Datum, Halle'],
-  ['Konzerte, vielleicht', 'ticket', 'blau', 'musik', () => S.konzerte.filter((x) => x.s === 'maybe').length, 'Wo du noch überlegst'],
+  ['Konzerte mit Ticket', 'ticket', 'orange', 'konzmein', () => S.konzerte.filter((x) => x.s === 'geh' && (!x.k || x.k >= heuteK())).length, 'Band, Datum, Halle'],
+  ['Konzerte, vielleicht', 'ticket', 'blau', 'konzmein', () => S.konzerte.filter((x) => x.s === 'maybe').length, 'Wo du noch überlegst'],
   ['Bücher im Regal', 'buecher', 'lila', 'regal/hab', () => S.buecher.filter((x) => x.hab).length, 'Autor und Titel, oder ein Foto vom Regal'],
   ['Was du gerade liest', 'buecher', 'blau', 'lesen', () => S.buecher.filter((x) => x.s === 'lese').length, 'Dann zählt die App deine Seiten'],
   ['Leseliste', 'birne', 'mint', 'regal/will', () => S.buecher.filter((x) => x.s === 'will').length, 'Was du noch lesen willst'],
@@ -24,7 +24,6 @@ const FUE = [ // [Name, Icon, Farbe, wohin, schon da?, was fehlt]
 ];
 /* leer und trotzdem in Ordnung: einzelne Bereiche lassen sich ausblenden */
 const fueNein = () => geraet('fuenein') || [], fueLeer = () => FUE.filter((x) => !x[4]() && !fueNein().includes(x[0]));
-const fueKarte = () => { const n = fueLeer().length; return n && !geraet('fuelleraus') ? `<section class="karte dicht">${zeile('auf:fehlt', 'stift', 'orange', 'Was noch fehlt', n === 1 ? 'Eine Ecke ist noch leer' : `${n} Ecken sind noch leer`)}</section>` : ''; };
 SICHT.fehlt = () => {
   const l = fueLeer(), d = FUE.filter((x) => x[4]()), w = FUE.filter((x) => !x[4]() && fueNein().includes(x[0])), g = FUE.length - w.length; return seite('Was noch fehlt', `<section class="karte"><div class="zw"><b>${d.length} von ${g} gefüllt</b></div><div class="bal"><i style="width:${d.length / g * 100}%"></i></div><div class="kn"><button class="ja" data-a="auf:rein">Alles auf einmal einfügen</button></div></section>${l.length ? kopf('Noch leer') + `<section class="karte dicht">${l.map((x) => `<div class="zl"><button class="zt tipp-an fuez" data-a="auf:${x[3]}"><b>${esc(x[0])}</b><span class="s">${esc(x[5])}</span></button><button class="link klein" data-a="fuenein:${esc(x[0])}">Brauch ich nicht</button></div>`).join('')}</section>` : '<section class="karte jetzt"><h2>Alles gefüllt</h2></section>'}${d.length ? kopf('Schon da') + `<section class="karte dicht">${d.map((x) => { const n = x[4](); return zeile('auf:' + x[3], x[1], x[2], x[0], x[0] === 'Geburtstag' ? 'Eingerichtet' : n === 1 ? 'Ein Eintrag' : n + ' Einträge'); }).join('')}</section>` : ''}${w.length ? `<button class="weg still" data-a="fuealle">${mz(w.length, 'Einen ausgeblendeten Bereich', 'ausgeblendete Bereiche')} wieder zeigen</button>` : ''}<button class="weg still" data-a="fuelleraus">${geraet('fuelleraus') ? 'Hinweis bei Leben wieder zeigen' : 'Hinweis bei Leben ausblenden'}</button>`, 'Kein Muss. Pack rein, was dir hilft.');
 };

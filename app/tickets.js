@@ -66,4 +66,3 @@ Object.assign(AKT, {
   tkalle(id) { if (!sicher('tk' + id)) return; const x = ob('tickets', id); x.d.forEach((f) => { if (sp) sp.fotoWeg(f); delete fotos[f]; }); S.tickets.splice(S.tickets.indexOf(x), 1); gespeichert(); sag('Gelöscht'); },
   ticketweg(id) { if (!sicher(id)) return; const x = ob('tickets', id); x.d.forEach((f) => { if (sp) sp.fotoWeg(f); delete fotos[f]; }); S.tickets.splice(S.tickets.indexOf(x), 1); merke(); AKT.zurueck(); sag('Gelöscht'); }
 });
-const ticketKachel = () => { const l = tkListe().filter(({ x, i }) => x.d.length && i.k >= heuteK()).sort((a, b) => a.i.k < b.i.k ? -1 : 1); return kachel('tickets', 'tickets', 'Tickets', 'ticket', l.length || '<span class="wort">Ablage</span>', l.length ? 'Als Nächstes ' + esc(l[0].i.t) : 'Für alle Events'); };
